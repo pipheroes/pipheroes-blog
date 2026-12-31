@@ -1,0 +1,68 @@
+name: Deploy language sites
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-language-sites
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run build tests
+        run: npm test
+
+      - name: Build production sites
+        run: npm run build
+
+      - name: Add temporary custom domains
+        run: |
+          printf '%s\n' 'idd.pipheroes.com' > dist/id/CNAME
+          printf '%s\n' 'enn.pipheroes.com' > dist/en/CNAME
+          printf '%s\n' 'myy.pipheroes.com' > dist/my/CNAME
+
+      - name: Publish Indonesian site
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.PIPHEROES_DEPLOY_TOKEN }}
+          external_repository: pipheroes/pipheroes-id
+          publish_branch: gh-pages
+          publish_dir: dist/id
+          cname: idd.pipheroes.com
+          commit_message: "Deploy Indonesian site"
+
+      - name: Publish English site
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.PIPHEROES_DEPLOY_TOKEN }}
+          external_repository: pipheroes/pipheroes-en
+          publish_branch: gh-pages
+          publish_dir: dist/en
+          cname: enn.pipheroes.com
+          commit_message: "Deploy English site"
+
+      - name: Publish Malay site
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.PIPHEROES_DEPLOY_TOKEN }}
+          external_repository: pipheroes/pipheroes-my
+          publish_branch: gh-pages
+          publish_dir: dist/my
+          cname: myy.pipheroes.com
+          commit_message: "Deploy Malay site"
