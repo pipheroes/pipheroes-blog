@@ -118,30 +118,11 @@
         </div>
       </div>
 
-      <div class="article-grid">
-        <article class="article-card" lang="id">
-          <div class="card-meta"><span class="flag" aria-hidden="true">🇮🇩</span><span>Indonesia</span><span class="tag">Perkenalan</span></div>
-          <h3>Halo Dunia</h3>
-          <p>Selamat datang di Pipheroes! Kenali proyek website multilingual kami dan bagaimana artikel yang sama hadir dalam bahasa Indonesia, English, dan Bahasa Melayu.</p>
-          <a class="read-more" href="previews/id/halo-dunia.html">Baca selengkapnya <span aria-hidden="true">→</span></a>
-        </article>
-
-        <article class="article-card" lang="en">
-          <div class="card-meta"><span class="flag" aria-hidden="true">🇬🇧</span><span>English</span><span class="tag">Introduction</span></div>
-          <h3>Hello World</h3>
-          <p>Welcome to Pipheroes! Discover our multilingual website experiment and how the same story connects readers in Indonesian, English, and Malay.</p>
-          <a class="read-more" href="previews/en/hello-world.html">Read more <span aria-hidden="true">→</span></a>
-        </article>
-
-        <article class="article-card" lang="ms">
-          <div class="card-meta"><span class="flag" aria-hidden="true">🇲🇾</span><span>Bahasa Melayu</span><span class="tag">Pengenalan</span></div>
-          <h3>Helo Dunia</h3>
-          <p>Selamat datang ke Pipheroes! Kenali percubaan laman web berbilang bahasa kami dan bagaimana cerita yang sama tersedia dalam bahasa Indonesia, English, dan Bahasa Melayu.</p>
-          <a class="read-more" href="previews/my/helo-dunia.html">Baca selanjutnya <span aria-hidden="true">→</span></a>
-        </article>
+      <div class="article-grid" id="latest-articles" aria-live="polite">
+        <p class="section-note">Loading published articles…</p>
       </div>
 
-      <p class="translation-note"><strong>One story, three languages.</strong> Each card opens the matching article preview. Use the language buttons above to visit the existing language websites.</p>
+      <p class="translation-note"><strong>One story, three languages.</strong> Articles are shown in their original language and open on the matching language website.</p>
     </section>
   </main>
 
@@ -151,6 +132,75 @@
       <span>Stories, ideas, and useful perspectives.</span>
     </div>
   </footer>
-  <script>document.getElementById("year").textContent = String(new Date().getFullYear());</script>
+  <script>
+    document.getElementById("year").textContent = String(new Date().getFullYear());
+
+    async function loadLatestArticles() {
+      const container = document.getElementById("latest-articles");
+      const readLabels = { id: "Baca selengkapnya", en: "Read more", my: "Baca selanjutnya" };
+      const localeByLanguage = { id: "id-ID", en: "en", my: "ms" };
+
+      function showMessage(message) {
+        const paragraph = document.createElement("p");
+        paragraph.className = "section-note";
+        paragraph.textContent = message;
+        container.replaceChildren(paragraph);
+      }
+
+      try {
+        const response = await fetch("./data/latest-articles.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("Homepage article feed is unavailable.");
+        const feed = await response.json();
+        const articles = Array.isArray(feed.articles) ? feed.articles : [];
+        if (!articles.length) {
+          showMessage("New articles will appear here after they are published.");
+          return;
+        }
+
+        const cards = articles.map((article) => {
+          const card = document.createElement("article");
+          card.className = "article-card";
+          card.lang = article.language === "my" ? "ms" : article.language;
+
+          const meta = document.createElement("div");
+          meta.className = "card-meta";
+          const flag = document.createElement("span");
+          flag.className = "flag";
+          flag.setAttribute("aria-hidden", "true");
+          flag.textContent = article.flag || "";
+          const language = document.createElement("span");
+          language.textContent = article.languageName || article.language;
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = "Article";
+          meta.append(flag, language, tag);
+
+          const heading = document.createElement("h3");
+          heading.textContent = article.title || "";
+          const excerpt = document.createElement("p");
+          excerpt.textContent = article.excerpt || "";
+          const link = document.createElement("a");
+          link.className = "read-more";
+          link.href = article.url;
+          link.textContent = (readLabels[article.language] || "Read more") + " →";
+          link.setAttribute("aria-label", (readLabels[article.language] || "Read more") + ": " + (article.title || ""));
+          card.append(meta, heading, excerpt, link);
+
+          if (article.publishedAt) {
+            const date = document.createElement("time");
+            date.dateTime = article.publishedAt;
+            date.textContent = new Date(article.publishedAt + "T00:00:00Z").toLocaleDateString(localeByLanguage[article.language] || "en", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+            meta.append(date);
+          }
+          return card;
+        });
+        container.replaceChildren(...cards);
+      } catch (error) {
+        showMessage("Published articles could not be loaded right now. Please try again later.");
+      }
+    }
+
+    loadLatestArticles();
+  </script>
 </body>
 </html>
