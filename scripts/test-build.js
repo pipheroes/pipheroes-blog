@@ -34,6 +34,12 @@ try {
   build(root, path.join(tempRoot, "production"), false);
   build(root, path.join(tempRoot, "preview"), true);
 
+  const branding = {
+    id: { title: "Pipheroes | Rebate Trading", description: "Dapatkan cashback dari aktivitas trading Anda melalui Program Rebate Pipheroes" },
+    en: { title: "Pipheroes | Trading Rebates", description: "Earn cashback from your trading activity through the Pipheroes Rebate Program." },
+    my: { title: "Pipheroes | Rebat Trading", description: "Dapatkan pulangan tunai daripada aktiviti trading anda melalui Program Rebat Pipheroes." }
+  };
+
   const expected = {
     id: { slug: "halo-dunia", title: "Halo Dunia", forbidden: ["Hello World", "Helo Dunia"], links: ["../../en/articles/hello-world.html", "../../my/articles/helo-dunia.html"] },
     en: { slug: "hello-world", title: "Hello World", forbidden: ["Halo Dunia", "Helo Dunia"], links: ["../../id/articles/halo-dunia.html", "../../my/articles/helo-dunia.html"] },
@@ -45,6 +51,10 @@ try {
     const page = read("preview/" + language + "/articles/" + article.slug + ".html");
     assertHtmlDocument(home, language + " homepage");
     assertHtmlDocument(page, language + " article");
+    assert.ok(home.includes("<title>" + branding[language].title + "</title>"), language + " homepage SEO title missing");
+    assert.ok(home.includes('<meta name="description" content="' + branding[language].description + '">'), language + " meta description missing");
+    assert.ok(home.includes('<meta property="og:description" content="' + branding[language].description + '">'), language + " Open Graph description missing");
+    assert.ok(home.includes("<h1>" + branding[language].title + "</h1>"), language + " homepage brand title missing");
     assert.match(home, /noindex,nofollow/, language + " preview homepage must not be indexed");
     assert.match(page, /noindex,nofollow/, language + " preview article must not be indexed");
     assert.ok(page.includes("<h1>" + article.title + "</h1>"), language + " article title missing");
