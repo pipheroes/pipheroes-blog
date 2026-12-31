@@ -61,7 +61,7 @@
       transition: transform .2s, border-color .2s;
     }
     .article-card:hover { transform: translateY(-4px); border-color: rgba(139,211,199,.65); }
-    .card-meta { display: flex; align-items: center; gap: 9px; margin-bottom: 22px; color: var(--muted); font-size: .78rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 22px; color: var(--muted); font-size: .78rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
     .flag { font-size: 1.18rem; line-height: 1; }
     .tag { padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--accent); letter-spacing: .04em; }
     .article-card h3 { margin: 0 0 12px; font-size: 1.55rem; line-height: 1.2; letter-spacing: -.04em; }
@@ -106,7 +106,7 @@
   <main class="wrap">
     <section class="hero" aria-labelledby="page-title">
       <p class="eyebrow">Ideas worth exploring</p>
-      <h1>Stories for curious minds.</h1>
+      <h1 id="page-title">Stories for curious minds.</h1>
       <p class="hero-copy">Discover useful perspectives, practical guides, and fresh ideas. Read Pipheroes in the language that feels right to you.</p>
     </section>
 
@@ -114,7 +114,7 @@
       <div class="section-head">
         <div>
           <h2 id="articles-title">Latest articles</h2>
-          <p class="section-note">A first look at the stories published across our three languages.</p>
+          <p class="section-note">The latest stories from our Indonesian, English, and Malay websites.</p>
         </div>
       </div>
 
@@ -128,76 +128,106 @@
 
   <footer>
     <div class="wrap footer-inner">
-      <span>© <span id="year">2026</span> Pipheroes. All rights reserved.</span>
+      <span>© <span id="year"></span> Pipheroes. All rights reserved.</span>
       <span>Stories, ideas, and useful perspectives.</span>
     </div>
   </footer>
+
   <script>
+    const LANGUAGE_SITES = {
+      id: { origin: "https://idd.pipheroes.com", name: "Indonesia", flag: "🇮🇩", locale: "id-ID", readMore: "Baca selengkapnya" },
+      en: { origin: "https://enn.pipheroes.com", name: "English", flag: "🇬🇧", locale: "en", readMore: "Read more" },
+      my: { origin: "https://myy.pipheroes.com", name: "Melayu", flag: "🇲🇾", locale: "ms", readMore: "Baca selanjutnya" }
+    };
+
     document.getElementById("year").textContent = String(new Date().getFullYear());
+
+    function showMessage(container, message) {
+      const paragraph = document.createElement("p");
+      paragraph.className = "section-note";
+      paragraph.textContent = message;
+      container.replaceChildren(paragraph);
+    }
+
+    async function fetchLanguageArticles(language, site) {
+      const response = await fetch(new URL("/data/latest-articles.json", site.origin), { cache: "no-store" });
+      if (!response.ok) throw new Error("Article feed unavailable for " + language + ".");
+      const feed = await response.json();
+      if (!Array.isArray(feed.articles)) throw new Error("Invalid article feed for " + language + ".");
+
+      return feed.articles
+        .filter((article) => article && article.language === language && typeof article.url === "string" && /^\/\d{4}\/\d{2}\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(article.url))
+        .map((article) => ({ ...article, language, site }));
+    }
+
+    function renderArticleCard(article) {
+      const card = document.createElement("article");
+      const site = article.site;
+      card.className = "article-card";
+      card.lang = article.language === "my" ? "ms" : article.language;
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+
+      const flag = document.createElement("span");
+      flag.className = "flag";
+      flag.setAttribute("aria-hidden", "true");
+      flag.textContent = site.flag;
+
+      const language = document.createElement("span");
+      language.textContent = site.name;
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "Article";
+      meta.append(flag, language, tag);
+
+      const heading = document.createElement("h3");
+      heading.textContent = article.title || "";
+
+      const excerpt = document.createElement("p");
+      excerpt.textContent = article.excerpt || "";
+
+      const link = document.createElement("a");
+      link.className = "read-more";
+      link.href = new URL(article.url, site.origin).toString();
+      link.textContent = site.readMore + " →";
+      link.setAttribute("aria-label", site.readMore + ": " + (article.title || ""));
+
+      if (article.publishedAt) {
+        const date = document.createElement("time");
+        date.dateTime = article.publishedAt;
+        date.textContent = new Date(article.publishedAt + "T00:00:00Z").toLocaleDateString(site.locale, {
+          year: "numeric", month: "short", day: "numeric", timeZone: "UTC"
+        });
+        meta.append(date);
+      }
+
+      card.append(meta, heading, excerpt, link);
+      return card;
+    }
 
     async function loadLatestArticles() {
       const container = document.getElementById("latest-articles");
-      const readLabels = { id: "Baca selengkapnya", en: "Read more", my: "Baca selanjutnya" };
-      const localeByLanguage = { id: "id-ID", en: "en", my: "ms" };
-
-      function showMessage(message) {
-        const paragraph = document.createElement("p");
-        paragraph.className = "section-note";
-        paragraph.textContent = message;
-        container.replaceChildren(paragraph);
+      const results = await Promise.allSettled(
+        Object.entries(LANGUAGE_SITES).map(([language, site]) => fetchLanguageArticles(language, site))
+      );
+      const successfulFeeds = results.filter((result) => result.status === "fulfilled");
+      if (!successfulFeeds.length) {
+        showMessage(container, "Published articles could not be loaded right now. Please try again later.");
+        return;
       }
 
-      try {
-        const response = await fetch("./data/latest-articles.json", { cache: "no-store" });
-        if (!response.ok) throw new Error("Homepage article feed is unavailable.");
-        const feed = await response.json();
-        const articles = Array.isArray(feed.articles) ? feed.articles : [];
-        if (!articles.length) {
-          showMessage("New articles will appear here after they are published.");
-          return;
-        }
+      const articles = successfulFeeds
+        .flatMap((result) => result.value)
+        .sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")));
 
-        const cards = articles.map((article) => {
-          const card = document.createElement("article");
-          card.className = "article-card";
-          card.lang = article.language === "my" ? "ms" : article.language;
-
-          const meta = document.createElement("div");
-          meta.className = "card-meta";
-          const flag = document.createElement("span");
-          flag.className = "flag";
-          flag.setAttribute("aria-hidden", "true");
-          flag.textContent = article.flag || "";
-          const language = document.createElement("span");
-          language.textContent = article.languageName || article.language;
-          const tag = document.createElement("span");
-          tag.className = "tag";
-          tag.textContent = "Article";
-          meta.append(flag, language, tag);
-
-          const heading = document.createElement("h3");
-          heading.textContent = article.title || "";
-          const excerpt = document.createElement("p");
-          excerpt.textContent = article.excerpt || "";
-          const link = document.createElement("a");
-          link.className = "read-more";
-          link.href = article.url;
-          link.textContent = (readLabels[article.language] || "Read more") + " →";
-          link.setAttribute("aria-label", (readLabels[article.language] || "Read more") + ": " + (article.title || ""));
-          card.append(meta, heading, excerpt, link);
-
-          if (article.publishedAt) {
-            const date = document.createElement("time");
-            date.dateTime = article.publishedAt;
-            date.textContent = new Date(article.publishedAt + "T00:00:00Z").toLocaleDateString(localeByLanguage[article.language] || "en", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
-            meta.append(date);
-          }
-          return card;
-        });
-        container.replaceChildren(...cards);
-      } catch (error) {
-        showMessage("Published articles could not be loaded right now. Please try again later.");
+      if (!articles.length) {
+        showMessage(container, "New articles will appear here after they are published.");
+        return;
       }
+
+      container.replaceChildren(...articles.map(renderArticleCard));
     }
 
     loadLatestArticles();
