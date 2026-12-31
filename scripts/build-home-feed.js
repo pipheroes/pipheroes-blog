@@ -26,7 +26,7 @@ function readArticle(filePath, languageCode) {
   const language = config.languages[languageCode];
   const host = new URL(language.host);
   if (host.protocol !== "https:") throw new Error("Language host must use HTTPS: " + languageCode);
-  return { title: meta.title, slug: meta.slug, language: languageCode, languageName: language.name, flag: language.flag, excerpt, publishedAt, url: host.origin + "/articles/" + encodeURIComponent(meta.slug) + ".html" };
+  return { title: meta.title, slug: meta.slug, language: languageCode, languageName: language.name, flag: language.flag, excerpt, publishedAt, status: meta.status, url: host.origin + "/articles/" + encodeURIComponent(meta.slug) + ".html" };
 }
 function buildFeed() {
   const articles = [];
@@ -40,7 +40,7 @@ function buildFeed() {
   }
   articles.sort((a, b) => (b.publishedAt || "").localeCompare(a.publishedAt || "") || a.language.localeCompare(b.language) || a.slug.localeCompare(b.slug));
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-  fs.writeFileSync(outputPath, JSON.stringify({ generatedAt: new Date().toISOString(), articles: articles.slice(0, 6) }, null, 2) + "\n");
+  fs.writeFileSync(outputPath, JSON.stringify({ articles: articles.slice(0, 6) }, null, 2) + "\n");
   console.log("Generated homepage feed with " + Math.min(articles.length, 6) + " published articles.");
 }
 buildFeed();
