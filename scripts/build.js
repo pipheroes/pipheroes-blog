@@ -69,6 +69,7 @@ function renderInline(markdown) {
 
 function markdownToHtml(markdown, title) {
   const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
+  if (lines[0] && lines[0].trim() === "# " + title) lines.shift();
   const output = [];
   let paragraph = [];
   let listType = null;
