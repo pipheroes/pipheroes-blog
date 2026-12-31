@@ -244,7 +244,7 @@ function readAllArticles() {
       }
       if (!["draft", "published"].includes(meta.status)) throw new Error("Invalid article status in " + filePath + ": " + meta.status);
       const publishedAt = meta.published_at || meta.date;
-      if (publishedAt && (!/^\\d{4}-\\d{2}-\\d{2}$/.test(publishedAt) || new Date(publishedAt + "T00:00:00Z").toISOString().slice(0, 10) !== publishedAt)) throw new Error("Invalid published_at date; use YYYY-MM-DD: " + filePath);
+      if (publishedAt && (!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt) || new Date(publishedAt + "T00:00:00Z").toISOString().slice(0, 10) !== publishedAt)) throw new Error("Invalid published_at date; use YYYY-MM-DD: " + filePath);
       if (parsed.body && typeof parsed.body !== "string") throw new Error("Invalid article body in " + filePath);
       if (meta.translations !== undefined && (!meta.translations || typeof meta.translations !== "object" || Array.isArray(meta.translations))) {
         throw new Error("Article translations must be a language-to-slug map: " + filePath);
