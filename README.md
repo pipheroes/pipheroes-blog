@@ -10,7 +10,7 @@ A multilingual static publishing foundation for the three Pipheroes language sit
 
 ## Repository structure
 
-- `content/{id,en,my}/articles/`: Markdown article sources.
+- `content/{id,en,my}/articles/`: Markdown article sources.\n- `content/{id,en,my}/pages/`: Markdown static pages, generated at `/p/{slug}.html`.
 - `config/site-config.json`: single source of truth for the brand, root URL, default language, language names, locales, hosts, flags, and localized homepage text.
 - `shared/`: shared presentation assets.
 - `scripts/build.js`: static site generator.
