@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pipheroes — stories, ideas, and practical guides in Indonesian, English, and Malay.">
+  <meta name="theme-color" content="#101827">
+  <title>Pipheroes — Stories Across Languages</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101827; --panel:#172338; --text:#f4f7fb; --muted:#a9b6c9; --accent:#8bd3c7; --line:#2b3a52; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at top, #1c3048 0, var(--bg) 58%); color:var(--text); font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(920px, calc(100% - 40px)); margin:0 auto; padding:72px 0 48px; }
+    .eyebrow { color:var(--accent); font-size:.8rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { max-width:700px; margin:14px 0; font-size:clamp(2.5rem,8vw,5rem); line-height:1.03; letter-spacing:-.055em; }
+    .intro { max-width:620px; color:var(--muted); font-size:1.1rem; }
+    .panel { margin-top:42px; padding:28px; border:1px solid var(--line); border-radius:22px; background:rgba(23,35,56,.82); }
+    h2 { margin:0 0 8px; font-size:1.25rem; }
+    .languages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:20px; }
+    a.language { display:block; padding:18px; border:1px solid var(--line); border-radius:14px; color:var(--text); text-decoration:none; transition:border-color .2s, transform .2s; }
+    a.language:hover, a.language:focus-visible { border-color:var(--accent); transform:translateY(-2px); outline:none; }
+    .code { color:var(--accent); font-size:.78rem; font-weight:700; letter-spacing:.1em; }
+    .name { display:block; margin-top:5px; font-size:1.1rem; font-weight:700; }
+    .hint { display:block; margin-top:4px; color:var(--muted); font-size:.88rem; }
+    footer { margin-top:34px; color:var(--muted); font-size:.85rem; }
+    @media (max-width:620px) { main { padding-top:48px; } .languages { grid-template-columns:1fr; } .panel { padding:22px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Pipheroes</p>
+    <h1>Stories, ideas, and useful perspectives.</h1>
+    <p class="intro">Explore Pipheroes in the language you prefer. Choose a site below to continue reading.</p>
+    <section class="panel" aria-labelledby="language-title">
+      <h2 id="language-title">Choose your language</h2>
+      <p class="intro">Each language currently opens its existing Pipheroes website.</p>
+      <nav class="languages" aria-label="Language selection">
+        <a class="language" href="https://id.pipheroes.com/">
+          <span class="code">ID</span><span class="name">Bahasa Indonesia</span><span class="hint">Baca dalam Bahasa Indonesia</span>
+        </a>
+        <a class="language" href="https://en.pipheroes.com/">
+          <span class="code">EN</span><span class="name">English</span><span class="hint">Read in English</span>
+        </a>
+        <a class="language" href="https://my.pipheroes.com/">
+          <span class="code">MY</span><span class="name">Bahasa Melayu</span><span class="hint">Baca dalam Bahasa Melayu</span>
+        </a>
+      </nav>
+    </section>
+    <footer>© <span id="year">2026</span> Pipheroes. All rights reserved.</footer>
+  </main>
+  <script>document.getElementById("year").textContent = String(new Date().getFullYear());</script>
+</body>
+</html>
