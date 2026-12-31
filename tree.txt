@@ -63,7 +63,8 @@
 |   |-- build-home-feed.js
 |   |-- build.js
 |   |-- test-build.js
-|   `-- test-home-feed.js
+|   |-- test-home-feed.js
+|   `-- test-language-switcher.js
 |-- shared/
 |   |-- css/
 |   |   `-- site.css
