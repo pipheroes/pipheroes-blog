@@ -1,0 +1,33 @@
+{
+  "brand": "Pipheroes",
+  "rootUrl": "https://pipheroes.com/",
+  "languages": {
+    "id": {
+      "name": "Bahasa Indonesia",
+      "nativeName": "Bahasa Indonesia",
+      "host": "https://id.pipheroes.com",
+      "locale": "id-ID",
+      "flag": "🇮🇩",
+      "homeTitle": "Artikel terbaru",
+      "emptyMessage": "Belum ada artikel yang diterbitkan."
+    },
+    "en": {
+      "name": "English",
+      "nativeName": "English",
+      "host": "https://en.pipheroes.com",
+      "locale": "en",
+      "flag": "🇬🇧",
+      "homeTitle": "Latest articles",
+      "emptyMessage": "No articles have been published yet."
+    },
+    "my": {
+      "name": "Bahasa Melayu",
+      "nativeName": "Bahasa Melayu",
+      "host": "https://my.pipheroes.com",
+      "locale": "ms",
+      "flag": "🇲🇾",
+      "homeTitle": "Artikel terkini",
+      "emptyMessage": "Tiada artikel yang diterbitkan buat masa ini."
+    }
+  }
+}
