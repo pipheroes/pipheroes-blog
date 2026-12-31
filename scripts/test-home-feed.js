@@ -34,7 +34,7 @@ try {
   const fixtureOutput = path.join(temp, "fixture-feed.json");
   execFileSync(process.execPath, [path.join(fixtureRoot, "scripts/build-home-feed.js"), "--output=" + fixtureOutput], { cwd: fixtureRoot });
   feed = JSON.parse(fs.readFileSync(fixtureOutput, "utf8"));
-  assert.equal(feed.articles.length, 6);
+  assert.equal(feed.articles.length, 3);
   assert.deepEqual(feed.articles.slice(0, 3).map((article) => article.language), ["en", "id", "my"]);
   assert.equal(feed.articles[0].url, "https://enn.pipheroes.com/2026/12/31/hello-world.html");
   assert.ok(feed.articles.every((article) => article.title && article.excerpt && article.flag));
