@@ -47,7 +47,7 @@ try {
     const otherHomes = Object.fromEntries(codes.map((target) => [target, languages[target].host + "/"]));
     assertSwitcher(read("production/" + code + "/index.html"), code, otherHomes, code + " production homepage");
 
-    const previewHomes = Object.fromEntries(codes.map((target) => [target, target === code ? "../index.html" : "../" + target + "/index.html"]));
+    const previewHomes = Object.fromEntries(codes.map((target) => [target, target === code ? "index.html" : "../" + target + "/index.html"]));
     assertSwitcher(read("preview/" + code + "/index.html"), code, previewHomes, code + " preview homepage");
 
     const articleTargets = Object.fromEntries(codes.map((target) => [
