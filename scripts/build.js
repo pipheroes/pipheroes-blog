@@ -36,19 +36,143 @@ function readFrontMatter(source, filePath) {
   return { meta, body: match[2].trim() };
 }
 
-function markdownToHtml(markdown, title) {
-  const blocks = markdown.split(/\n\s*\n/).filter((block, index) => !(index === 0 && block.trim() === "# " + title));
-  return blocks.map((block) => {
-    const heading = block.match(/^(#{1,3})\s+(.+)$/);
-    if (heading) {
-      const level = heading[1].length;
-      return "<h" + level + ">" + escapeHtml(heading[2]) + "</h" + level + ">";
-    }
-    const text = escapeHtml(block.trim()).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
-    return text ? "<p>" + text.replace(/\n/g, "<br>") + "</p>" : "";
-  }).join("\n");
+function safeMarkdownUrl(value) {
+  const url = String(value).trim();
+  if (!url || /^(javascript|data|vbscript):/i.test(url)) return null;
+  if (/^(https?:|mailto:|\/|\.\.?\/|#)/i.test(url)) return url;
+  return null;
 }
 
+function renderInline(markdown) {
+  const codeSpans = [];
+  let text = markdown.replace(/`([^`]+)`/g, (_, code) => {
+    const token = "PIPHEROESCODE" + codeSpans.length + "TOKEN";
+    codeSpans.push("<code>" + escapeHtml(code) + "</code>");
+    return token;
+  });
+  text = escapeHtml(text);
+  text = text.replace(/!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)/g, (match, alt, rawUrl, title) => {
+    const url = safeMarkdownUrl(rawUrl);
+    return url ? '<img src="' + escapeHtml(url) + '" alt="' + alt + '"' + (title ? ' title="' + title + '"' : "") + ' loading="lazy">' : alt;
+  });
+  text = text.replace(/\[([^\]]+)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)/g, (match, label, rawUrl, title) => {
+    const url = safeMarkdownUrl(rawUrl);
+    return url ? '<a href="' + escapeHtml(url) + '"' + (/^https?:/i.test(url) ? ' rel="noopener noreferrer"' : "") + (title ? ' title="' + title + '"' : "") + '>' + label + '</a>' : label;
+  });
+  text = text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/__(.+?)__/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/_(.+?)_/g, "<em>$1</em>")
+    .replace(/~~(.+?)~~/g, "<del>$1</del>");
+  return text.replace(/PIPHEROESCODE(\d+)TOKEN/g, (_, index) => codeSpans[Number(index)]);
+}
+
+function markdownToHtml(markdown, title) {
+  const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
+  const output = [];
+  let paragraph = [];
+  let listType = null;
+  let listItems = [];
+  let quoteLines = [];
+  let codeLines = [];
+  let codeLanguage = "";
+  let inCode = false;
+
+  function flushParagraph() {
+    if (!paragraph.length) return;
+    output.push("<p>" + paragraph.map(renderInline).join("<br>") + "</p>");
+    paragraph = [];
+  }
+  function flushList() {
+    if (!listType) return;
+    const tag = listType === "ordered" ? "ol" : "ul";
+    output.push("<" + tag + ">" + listItems.map((item) => "<li>" + renderInline(item) + "</li>").join("") + "</" + tag + ">");
+    listType = null;
+    listItems = [];
+  }
+  function flushQuote() {
+    if (!quoteLines.length) return;
+    output.push("<blockquote>" + markdownToHtml(quoteLines.join("\n"), "") + "</blockquote>");
+    quoteLines = [];
+  }
+  function flushCode() {
+    if (!inCode) return;
+    const languageClass = /^[a-z0-9_-]+$/i.test(codeLanguage) ? ' class="language-' + escapeHtml(codeLanguage) + '"' : "";
+    output.push("<pre><code" + languageClass + ">" + escapeHtml(codeLines.join("\n")) + "</code></pre>");
+    codeLines = [];
+    codeLanguage = "";
+    inCode = false;
+  }
+  function flushBlocks() {
+    flushParagraph();
+    flushList();
+    flushQuote();
+  }
+
+  for (const line of lines) {
+    if (inCode) {
+      if (/^\s*```\s*$/.test(line)) flushCode();
+      else codeLines.push(line);
+      continue;
+    }
+    const fence = line.match(/^\s*```([a-z0-9_-]*)\s*$/i);
+    if (fence) {
+      flushBlocks();
+      inCode = true;
+      codeLanguage = fence[1];
+      continue;
+    }
+    if (!line.trim()) {
+      flushBlocks();
+      continue;
+    }
+    if (/^\s*```/.test(line)) {
+      flushBlocks();
+      inCode = true;
+      codeLanguage = "";
+      continue;
+    }
+    const heading = line.match(/^(#{1,6})\s+(.+)$/);
+    if (heading) {
+      flushBlocks();
+      const level = heading[1].length;
+      output.push("<h" + level + ">" + renderInline(heading[2]) + "</h" + level + ">");
+      continue;
+    }
+    if (/^\s*(---+|___+|\*\*\*+)\s*$/.test(line)) {
+      flushBlocks();
+      output.push("<hr>");
+      continue;
+    }
+    const quote = line.match(/^\s*>\s?(.*)$/);
+    if (quote) {
+      flushParagraph();
+      flushList();
+      quoteLines.push(quote[1]);
+      continue;
+    }
+    if (quoteLines.length) flushQuote();
+    const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+    const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (unordered || ordered) {
+      flushParagraph();
+      const nextType = unordered ? "unordered" : "ordered";
+      if (listType && listType !== nextType) flushList();
+      listType = nextType;
+      listItems.push((unordered || ordered)[1]);
+      continue;
+    }
+    flushList();
+    if (/^\s*</.test(line)) {
+      paragraph.push(line);
+    } else {
+      paragraph.push(line);
+    }
+  }
+  flushBlocks();
+  flushCode();
+  return output.join("\n");
+}
 function readAllArticles() {
   const articles = [];
   for (const language of languageCodes) {
