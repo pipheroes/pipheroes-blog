@@ -1,0 +1,63 @@
+.
+|-- .github/
+|   `-- workflows/
+|       `-- validate-sites.yml
+|-- .gitignore
+|-- README.md
+|-- config/
+|   |-- languages.json
+|   `-- site-config.json
+|-- content/
+|   |-- README.md
+|   |-- en/
+|   |   `-- articles/
+|   |       `-- hello-world.md
+|   |-- id/
+|   |   `-- articles/
+|   |       `-- halo-dunia.md
+|   |-- inventory/
+|   |   |-- README.md
+|   |   |-- articles.csv
+|   |   `-- pages.csv
+|   `-- my/
+|       `-- articles/
+|           `-- helo-dunia.md
+|-- docs/
+|   |-- architecture.md
+|   `-- content-model.md
+|-- index.html
+|-- package.json
+|-- previews/
+|   |-- en/
+|   |   `-- hello-world.html
+|   |-- id/
+|   |   `-- halo-dunia.html
+|   |-- my/
+|   |   `-- helo-dunia.html
+|   `-- sites/
+|       |-- en/
+|       |   |-- articles/
+|       |   |   `-- hello-world.html
+|       |   |-- assets/
+|       |   |   `-- site.css
+|       |   `-- index.html
+|       |-- id/
+|       |   |-- articles/
+|       |   |   `-- halo-dunia.html
+|       |   |-- assets/
+|       |   |   `-- site.css
+|       |   `-- index.html
+|       `-- my/
+|           |-- articles/
+|           |   `-- helo-dunia.html
+|           |-- assets/
+|           |   `-- site.css
+|           `-- index.html
+|-- scripts/
+|   |-- build.js
+|   `-- test-build.js
+`-- shared/
+    |-- css/
+    |   `-- site.css
+    `-- js/
+        `-- language-switcher.js
