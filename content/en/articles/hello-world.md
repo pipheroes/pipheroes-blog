@@ -1,6 +1,6 @@
 ---
 title: "Hello World"
-date: "2025-04-15"
+date: "2024-04-15"
 slug: "hello-world"
 lang: "en"
 excerpt: "The first Pipheroes article publishing test in English."
