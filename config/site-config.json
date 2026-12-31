@@ -10,7 +10,9 @@
       "locale": "id-ID",
       "flag": "🇮🇩",
       "homeTitle": "Artikel terbaru",
-      "emptyMessage": "Belum ada artikel yang diterbitkan."
+      "emptyMessage": "Belum ada artikel yang diterbitkan.",
+      "siteTitle": "Pipheroes | Rebate Trading",
+      "siteDescription": "Dapatkan cashback dari aktivitas trading Anda melalui Program Rebate Pipheroes"
     },
     "en": {
       "name": "English",
@@ -19,7 +21,9 @@
       "locale": "en",
       "flag": "🇬🇧",
       "homeTitle": "Latest articles",
-      "emptyMessage": "No articles have been published yet."
+      "emptyMessage": "No articles have been published yet.",
+      "siteTitle": "Pipheroes | Trading Rebates",
+      "siteDescription": "Earn cashback from your trading activity through the Pipheroes Rebate Program."
     },
     "my": {
       "name": "Bahasa Melayu",
@@ -28,7 +32,9 @@
       "locale": "ms",
       "flag": "🇲🇾",
       "homeTitle": "Artikel terkini",
-      "emptyMessage": "Tiada artikel yang diterbitkan buat masa ini."
+      "emptyMessage": "Tiada artikel yang diterbitkan buat masa ini.",
+      "siteTitle": "Pipheroes | Rebat Trading",
+      "siteDescription": "Dapatkan pulangan tunai daripada aktiviti trading anda melalui Program Rebat Pipheroes."
     }
   }
 }
