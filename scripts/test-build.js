@@ -60,6 +60,41 @@ try {
   assert.notEqual(invalidBuild.status, 0, "build must reject missing translation targets");
   assert.match(invalidBuild.stderr, /Missing translation target/, "missing translation error should be clear");
 
+
+  function expectBuildFailure(name, mutate, expectedMessage) {
+    const fixture = path.join(tempRoot, name);
+    fs.mkdirSync(fixture, { recursive: true });
+    copyFixture(fixture);
+    mutate(fixture);
+    const result = spawnSync(process.execPath, [path.join(fixture, "scripts/build.js"), "--output=" + path.join(tempRoot, name + "-output"), "--include-drafts", "--preview"], { cwd: fixture, encoding: "utf8" });
+    assert.notEqual(result.status, 0, name + " must fail validation");
+    assert.match(result.stderr, expectedMessage, name + " should report a clear validation error");
+  }
+
+  expectBuildFailure("invalid-slug-fixture", (fixture) => {
+    const article = path.join(fixture, "content/id/articles/halo-dunia.md");
+    fs.writeFileSync(article, fs.readFileSync(article, "utf8").replace('slug: "halo-dunia"', 'slug: "../outside"'));
+  }, /Invalid article slug/);
+
+  expectBuildFailure("invalid-filename-fixture", (fixture) => {
+    const article = path.join(fixture, "content/id/articles/halo-dunia.md");
+    fs.renameSync(article, path.join(fixture, "content/id/articles/renamed.md"));
+  }, /filename must match its slug/);
+
+  expectBuildFailure("invalid-config-fixture", (fixture) => {
+    const configPath = path.join(fixture, "config/site-config.json");
+    const siteConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
+    siteConfig.defaultLanguage = "fr";
+    fs.writeFileSync(configPath, JSON.stringify(siteConfig, null, 2));
+  }, /Default language is not defined/);
+
+  expectBuildFailure("invalid-host-fixture", (fixture) => {
+    const configPath = path.join(fixture, "config/site-config.json");
+    const siteConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
+    siteConfig.languages.id.host = "http://id.pipheroes.com";
+    fs.writeFileSync(configPath, JSON.stringify(siteConfig, null, 2));
+  }, /must be an HTTPS origin/);
+
   const markdownRoot = path.join(tempRoot, "markdown-fixture");
   fs.mkdirSync(markdownRoot, { recursive: true });
   copyFixture(markdownRoot);
