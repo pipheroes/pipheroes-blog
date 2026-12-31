@@ -9,30 +9,41 @@ The inventory is a planning record only. Blogger remains the publishing source, 
 - `articles.csv`: inventory of blog posts.
 - `pages.csv`: inventory of static Blogger pages.
 
-## How to add an entry
+## CSV fields
 
-1. Add one row for each source-language item.
-2. Copy the complete, current Blogger URL exactly as it appears in the browser.
-3. Use the language codes defined in `config/languages.json`: `id`, `en`, or `my`.
-4. Use a stable `translation_group` value only when the equivalent translations have been checked. Use the same value for verified translations across languages.
-5. Leave `translation_group` empty when an equivalent translation has not been confirmed.
-6. Set `translation_status` to `unverified`, `verified`, or `not_translated`.
-7. Record the date the URL and metadata were last checked in ISO format (`YYYY-MM-DD`).
+Both inventory files use the same core metadata:
+
+- `source_language`: one of the language codes defined in `config/languages.json`: `id`, `en`, or `my`.
+- `title`, `slug`, and `source_url`: details copied from the source page. Preserve the complete Blogger URL exactly as it appears in the browser, including its query string when present.
+- `translation_group`: a proposed grouping key for pages or posts that may be translations of one another.
+- `translation_status`: one of `unverified`, `verified`, or `not_translated`.
+- `last_verified_at`: the date the URL and metadata were last checked, in ISO format (`YYYY-MM-DD`). Leave it empty when no check has been performed.
+- `notes`: optional context about the entry or verification.
+
+## Translation status and grouping
+
+- `unverified`: the entry or its translation relationship has not yet been checked against the live page. A `translation_group` on an unverified row is only a candidate grouping.
+- `verified`: the live pages have been opened and compared, and the entries are confirmed to be equivalent translations. Use the same stable `translation_group` for each verified equivalent across languages.
+- `not_translated`: no equivalent translation currently exists. Leave `translation_group` empty.
+
+A candidate group is useful for tracking work, but it is not authoritative. Only rows marked `verified` may be used later to generate language-switcher destinations, canonical relationships, or `hreflang` metadata. Never generate those links or SEO relationships from unverified rows.
 
 ## Important rules
 
 - Do not guess URLs, titles, slugs, publication dates, or translation relationships.
 - Do not assume translated pages share the same slug.
-- Keep the original Blogger URL unchanged, including its path and query string when present.
-- Do not mark a translation as verified until the actual pages have been compared.
+- Do not mark a translation as verified until the actual live pages have been opened and compared.
+- When verifying an entry, check that its URL resolves to the intended page and update `last_verified_at`.
 - Avoid duplicate source URLs within the same content type.
 - Use UTF-8 when editing these CSV files. Quote CSV fields when they contain commas, quotation marks, or line breaks.
-- The sample rows in `pages.csv` are the three Start Here pages supplied for this project. Their translation relationship is recorded as a starting mapping and should be checked against the live pages before it is treated as verified.
+- The sample rows in `pages.csv` are candidate Start Here mappings supplied for this project. Their `start-here` group is provisional because their status is `unverified`; do not treat them as confirmed translations until the live pages have been compared.
 
 ## Suggested workflow
 
 1. Inventory all Indonesian posts and pages.
 2. Inventory all English posts and pages.
 3. Inventory all Malay posts and pages.
-4. Match translated equivalents using `translation_group`.
-5. Review missing translations and verify all URLs before building the site or generating SEO metadata.
+4. Add candidate translation groups only where there is a reasonable page match to review.
+5. Open and compare candidate pages, then mark confirmed equivalents as `verified` and record the check date.
+6. Mark entries with no equivalent translation as `not_translated` and leave their group empty.
+7. Review missing translations and verify all URLs before building the site or generating SEO metadata.
