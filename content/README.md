@@ -1,20 +1,17 @@
 # Content directory
 
-Future migrated content should be organized by language and content type. This directory intentionally contains no copied Blogger articles yet.
-
-Suggested layout:
+The current test content is organized by language and stored as Markdown articles:
 
 ```text
 content/
   id/
-    pages/
-    posts/
+    articles/
   en/
-    pages/
-    posts/
+    articles/
   my/
-    pages/
-    posts/
+    articles/
 ```
 
-Each content item should include a stable `id`, a `translationGroup`, a `language`, a `slug`, a title, publication metadata, and its body. Slugs may differ between translations. See [the content model](../docs/content-model.md).
+Each article includes a title, language-specific slug, language code, publication status, translation group, and optional links to equivalent articles in other languages.
+
+Use the field names and rules documented in [the content model](../docs/content-model.md). The current Hello World articles are test drafts; no Blogger article archive has been migrated into this directory.

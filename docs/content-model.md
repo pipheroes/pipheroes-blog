@@ -1,26 +1,41 @@
 # Content model
 
-A future page or post should carry language and translation metadata. Example YAML front matter:
+Each article is stored as a Markdown file under `content/{language}/articles/`. Its front matter must use the field names consumed by the site generator.
+
+Example:
 
 ```yaml
-id: page-start-here-id
-translationGroup: start-here
-language: id
-contentType: page
-slug: mulai-di-sini
-title: Mulai di Sini
-status: published
-canonicalUrl: https://id.pipheroes.com/p/mulai-di-sini.html
+---
+title: "Mulai di Sini"
+slug: "mulai-di-sini"
+language: "id"
+status: "draft"
+translation_group: "start-here"
 translations:
-  en: https://en.pipheroes.com/p/start-here.html
-  my: https://my.pipheroes.com/p/mula-di-sini.html
+  en: "start-here"
+  my: "mula-di-sini"
+---
+
+Article body in Markdown.
 ```
 
-## Rules
+## Fields
 
-- `id` is stable and unique within the repository.
-- `translationGroup` identifies equivalent content across languages.
-- `language` must match a code in `config/languages.json`.
-- Each translation has its own slug and canonical URL.
-- Only list a translation when the corresponding page exists and has been verified.
-- Dates must use ISO 8601 format and include a timezone when a time is present.
+- `title`: article title shown on the page.
+- `slug`: language-specific URL slug; it may differ between translations.
+- `language`: must match a language key in `config/site-config.json` and the containing directory.
+- `status`: use `draft` or `published`. Only published articles enter a normal production build.
+- `translation_group`: shared identifier connecting equivalent articles across languages.
+- `translations`: optional map of target language codes to the exact target article slugs.
+
+## Translation rules
+
+- Every translation target must exist.
+- A target article must use the same `translation_group`.
+- Translation links must be reciprocal.
+- An article cannot point to itself as a translation.
+- Do not add a translation entry until its corresponding article exists.
+
+## Publishing
+
+Keep new articles as `draft` while they are being reviewed. Change the status to `published` only when the content is ready for production.
