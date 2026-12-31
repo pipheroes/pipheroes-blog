@@ -56,11 +56,11 @@ jobs:
 
       - name: Check out language repository
         env:
-          DEPLOY_TOKEN: ${{ secrets.PIPHER0ES_DEPLOY_TOKEN }}
+          DEPLOY_TOKEN: ${{ secrets.PIPHEROES_DEPLOY_TOKEN }}
           TARGET_REPOSITORY: ${{ matrix.repository }}
         run: |
           if [ -z "$DEPLOY_TOKEN" ]; then
-            echo "::error::PIPHER0ES_DEPLOY_TOKEN secret is not configured."
+            echo "::error::PIPHEROES_DEPLOY_TOKEN secret is not configured."
             exit 1
           fi
           git clone --depth 1 "https://x-access-token:${DEPLOY_TOKEN}@github.com/${TARGET_REPOSITORY}.git" target
