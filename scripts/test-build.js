@@ -82,9 +82,9 @@ try {
   }
 
   const datedArticles = {
-    id: { slug: "apa-itu-trading-forex", path: "2025/04/apa-itu-trading-forex.html", title: "Apa Itu Trading Forex", links: ["../../../../en/2025/04/what-is-forex-trading.html", "../../../../my/2025/04/apa-itu-trading-forex.html"] },
-    en: { slug: "what-is-forex-trading", path: "2025/04/what-is-forex-trading.html", title: "What Is Forex Trading", links: ["../../../../id/2025/04/apa-itu-trading-forex.html", "../../../../my/2025/04/apa-itu-trading-forex.html"] },
-    my: { slug: "apa-itu-trading-forex", path: "2025/04/apa-itu-trading-forex.html", title: "Apa Itu Trading Forex", links: ["../../../../id/2025/04/apa-itu-trading-forex.html", "../../../../en/2025/04/what-is-forex-trading.html"] }
+    id: { slug: "apa-itu-trading-forex", path: "2025/04/apa-itu-trading-forex.html", title: "Apa Itu Trading Forex?", links: ["../../../en/2025/04/what-is-forex-trading.html", "../../../my/2025/04/apa-itu-trading-forex.html"] },
+    en: { slug: "what-is-forex-trading", path: "2025/04/what-is-forex-trading.html", title: "What Is Forex Trading?", links: ["../../../id/2025/04/apa-itu-trading-forex.html", "../../../my/2025/04/apa-itu-trading-forex.html"] },
+    my: { slug: "apa-itu-trading-forex", path: "2025/04/apa-itu-trading-forex.html", title: "Apa Itu Trading Forex?", links: ["../../../id/2025/04/apa-itu-trading-forex.html", "../../../en/2025/04/what-is-forex-trading.html"] }
   };
   for (const [language, article] of Object.entries(datedArticles)) {
     const productionPath = path.join(tempRoot, "production", language, article.path);
