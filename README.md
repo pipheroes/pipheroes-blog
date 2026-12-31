@@ -19,4 +19,4 @@ This repository is currently a planning and foundation workspace. The existing B
 - SEO metadata for canonical URLs and `hreflang`.
 - A content structure that can be adopted without committing to a framework prematurely.
 
-See [the architecture notes](docs/architecture.md) once the foundation pull request is merged.
+See [the architecture notes](docs/architecture.md) for the current migration approach.
