@@ -44,27 +44,45 @@ function safeMarkdownUrl(value) {
 }
 
 function renderInline(markdown) {
-  const codeSpans = [];
-  let text = markdown.replace(/`([^`]+)`/g, (_, code) => {
-    const token = "PIPHEROESCODE" + codeSpans.length + "TOKEN";
-    codeSpans.push("<code>" + escapeHtml(code) + "</code>");
+  const inlineHtml = [];
+  let text = markdown;
+
+  function preserve(html) {
+    const token = "PIPHEROESINLINE" + inlineHtml.length + "TOKEN";
+    inlineHtml.push(html);
     return token;
-  });
-  text = escapeHtml(text);
+  }
+
+  text = text.replace(/`([^`]+)`/g, (_, code) =>
+    preserve("<code>" + escapeHtml(code) + "</code>")
+  );
   text = text.replace(/!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)/g, (match, alt, rawUrl, title) => {
     const url = safeMarkdownUrl(rawUrl);
-    return url ? '<img src="' + escapeHtml(url) + '" alt="' + alt + '"' + (title ? ' title="' + title + '"' : "") + ' loading="lazy">' : alt;
+    if (!url) return escapeHtml(alt);
+    return preserve(
+      '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(alt) + '"' +
+      (title ? ' title="' + escapeHtml(title) + '"' : "") + ' loading="lazy">'
+    );
   });
   text = text.replace(/\[([^\]]+)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)/g, (match, label, rawUrl, title) => {
     const url = safeMarkdownUrl(rawUrl);
-    return url ? '<a href="' + escapeHtml(url) + '"' + (/^https?:/i.test(url) ? ' rel="noopener noreferrer"' : "") + (title ? ' title="' + title + '"' : "") + '>' + label + '</a>' : label;
+    if (!url) return escapeHtml(label);
+    return preserve(
+      '<a href="' + escapeHtml(url) + '"' +
+      (/^https?:/i.test(url) ? ' rel="noopener noreferrer"' : "") +
+      (title ? ' title="' + escapeHtml(title) + '"' : "") + '>' +
+      escapeHtml(label) + '</a>'
+    );
   });
+
+  text = escapeHtml(text);
   text = text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/__(.+?)__/g, "<strong>$1</strong>")
     .replace(/\*(.+?)\*/g, "<em>$1</em>")
     .replace(/_(.+?)_/g, "<em>$1</em>")
     .replace(/~~(.+?)~~/g, "<del>$1</del>");
-  return text.replace(/PIPHEROESCODE(\d+)TOKEN/g, (_, index) => codeSpans[Number(index)]);
+
+  return text.replace(/PIPHEROESINLINE(\d+)TOKEN/g, (_, index) => inlineHtml[Number(index)]);
 }
 
 function markdownToHtml(markdown, title) {
