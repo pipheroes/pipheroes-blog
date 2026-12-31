@@ -19,6 +19,11 @@ function read(relativePath) {
   return fs.readFileSync(path.join(tempRoot, relativePath), "utf8");
 }
 
+function assertHtmlDocument(html, label) {
+  assert.ok(html.startsWith("<!doctype html>\n<html "), label + " must start with a valid HTML doctype and newline");
+  assert.ok(!html.startsWith("<!doctype html>\\n"), label + " must not contain a literal \\n sequence");
+}
+
 function copyFixture(destination) {
   for (const name of ["config", "content", "scripts", "shared"]) {
     fs.cpSync(path.join(root, name), path.join(destination, name), { recursive: true });
@@ -38,6 +43,8 @@ try {
   for (const [language, article] of Object.entries(expected)) {
     const home = read("preview/" + language + "/index.html");
     const page = read("preview/" + language + "/articles/" + article.slug + ".html");
+    assertHtmlDocument(home, language + " homepage");
+    assertHtmlDocument(page, language + " article");
     assert.match(home, /noindex,nofollow/, language + " preview homepage must not be indexed");
     assert.match(page, /noindex,nofollow/, language + " preview article must not be indexed");
     assert.ok(page.includes("<h1>" + article.title + "</h1>"), language + " article title missing");
@@ -54,6 +61,12 @@ try {
   for (const language of ["id", "en", "my"]) {
     const slug = { id: "mulai-di-sini", en: "start-here", my: "mula-di-sini" }[language];
     const page = read("preview/" + language + "/p/" + slug + ".html");
+    assertHtmlDocument(page, language + " static page");
+    assert.ok(read("preview/" + language + "/index.html").includes('href="p/' + slug + '.html"'), language + " homepage must link to its static page");
+    for (const targetLanguage of ["id", "en", "my"].filter((code) => code !== language)) {
+      const targetSlug = { id: "mulai-di-sini", en: "start-here", my: "mula-di-sini" }[targetLanguage];
+      assert.ok(page.includes('href="../../' + targetLanguage + '/p/' + targetSlug + '.html"'), language + " page translation link missing for " + targetLanguage);
+    }
     assert.match(page, /noindex,nofollow/, language + " preview page must not be indexed");
     assert.ok(page.includes("<h1>" + ({ id: "Mulai di Sini", en: "Start Here", my: "Mula di Sini" })[language] + "</h1>"), language + " page title missing");
     assert.ok(page.includes("Pipheroes"), language + " page body missing");
