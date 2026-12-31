@@ -51,6 +51,15 @@ try {
     assert.ok(!productionHome.includes(article.title), language + " draft leaked into production");
   }
 
+  for (const language of ["id", "en", "my"]) {
+    const slug = { id: "mulai-di-sini", en: "start-here", my: "mula-di-sini" }[language];
+    const page = read("preview/" + language + "/p/" + slug + ".html");
+    assert.match(page, /noindex,nofollow/, language + " preview page must not be indexed");
+    assert.ok(page.includes("<h1>" + ({ id: "Mulai di Sini", en: "Start Here", my: "Mula di Sini" })[language] + "</h1>"), language + " page title missing");
+    assert.ok(page.includes("Pipheroes"), language + " page body missing");
+    assert.ok(!fs.existsSync(path.join(tempRoot, "production", language, "p", slug + ".html")), language + " draft page leaked into production");
+  }
+
   const invalidRoot = path.join(tempRoot, "invalid-fixture");
   fs.mkdirSync(invalidRoot, { recursive: true });
   copyFixture(invalidRoot);
