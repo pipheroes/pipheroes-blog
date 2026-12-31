@@ -8,7 +8,39 @@ const preview = args.includes("--preview");
 const outputArg = args.find((arg) => arg.startsWith("--output="));
 const outputRoot = path.resolve(root, outputArg ? outputArg.slice(9) : "dist");
 const config = JSON.parse(fs.readFileSync(path.join(root, "config/site-config.json"), "utf8"));
-const languageCodes = Object.keys(config.languages);
+const languageCodes = Object.keys(config.languages || {});
+
+function validateSiteConfig() {
+  if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("Site config must be a JSON object.");
+  for (const field of ["brand", "rootUrl", "defaultLanguage"]) {
+    if (typeof config[field] !== "string" || !config[field].trim()) throw new Error("Site config requires a non-empty " + field + ".");
+  }
+  let rootUrl;
+  try { rootUrl = new URL(config.rootUrl); } catch { throw new Error("Site config rootUrl must be a valid HTTPS URL."); }
+  if (rootUrl.protocol !== "https:") throw new Error("Site config rootUrl must use HTTPS.");
+  if (!config.languages || typeof config.languages !== "object" || Array.isArray(config.languages) || !languageCodes.length) {
+    throw new Error("Site config languages must be a non-empty object.");
+  }
+  if (!Object.prototype.hasOwnProperty.call(config.languages, config.defaultLanguage)) {
+    throw new Error("Default language is not defined in site config: " + config.defaultLanguage);
+  }
+  for (const [code, language] of Object.entries(config.languages)) {
+    if (!/^[a-z]{2}$/.test(code)) throw new Error("Invalid language code in site config: " + code);
+    if (!language || typeof language !== "object" || Array.isArray(language)) throw new Error("Invalid language configuration: " + code);
+    for (const field of ["name", "nativeName", "host", "locale", "flag", "homeTitle", "emptyMessage"]) {
+      if (typeof language[field] !== "string" || !language[field].trim()) {
+        throw new Error("Language '" + code + "' requires a non-empty " + field + ".");
+      }
+    }
+    let host;
+    try { host = new URL(language.host); } catch { throw new Error("Invalid HTTPS host for language '" + code + "'."); }
+    if (host.protocol !== "https:" || host.pathname !== "/" || host.search || host.hash) {
+      throw new Error("Language host must be an HTTPS origin for '" + code + "'.");
+    }
+  }
+}
+validateSiteConfig();
+
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -202,8 +234,24 @@ function readAllArticles() {
       const parsed = readFrontMatter(fs.readFileSync(filePath, "utf8"), filePath);
       const meta = parsed.meta;
       if (meta.language !== language) throw new Error("Language mismatch: " + filePath);
-      if (!meta.slug || !meta.title || !meta.translation_group) throw new Error("Article requires title, slug, and translation_group: " + filePath);
+      if (typeof meta.title !== "string" || !meta.title.trim()) throw new Error("Article requires a non-empty title: " + filePath);
+      if (typeof meta.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(meta.slug)) {
+        throw new Error("Invalid article slug in " + filePath + ": " + meta.slug);
+      }
+      if (file !== meta.slug + ".md") throw new Error("Article filename must match its slug in " + filePath);
+      if (typeof meta.translation_group !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(meta.translation_group)) {
+        throw new Error("Article requires a valid translation_group: " + filePath);
+      }
       if (!["draft", "published"].includes(meta.status)) throw new Error("Invalid article status in " + filePath + ": " + meta.status);
+      if (parsed.body && typeof parsed.body !== "string") throw new Error("Invalid article body in " + filePath);
+      if (meta.translations !== undefined && (!meta.translations || typeof meta.translations !== "object" || Array.isArray(meta.translations))) {
+        throw new Error("Article translations must be a language-to-slug map: " + filePath);
+      }
+      for (const [targetLanguage, targetSlug] of Object.entries(meta.translations || {})) {
+        if (!/^[a-z]{2}$/.test(targetLanguage) || typeof targetSlug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(targetSlug)) {
+          throw new Error("Invalid translation entry in " + filePath + ": " + targetLanguage);
+        }
+      }
       articles.push({ ...meta, body: parsed.body, language, source: filePath });
     }
   }
