@@ -3,51 +3,154 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Pipheroes — stories, ideas, and practical guides in Indonesian, English, and Malay.">
+  <meta name="description" content="Discover stories, ideas, and practical guides from Pipheroes in Indonesian, English, and Malay.">
   <meta name="theme-color" content="#101827">
-  <title>Pipheroes — Stories Across Languages</title>
+  <title>Pipheroes — Stories, Ideas & Guides</title>
   <style>
-    :root { color-scheme: dark; --bg:#101827; --panel:#172338; --text:#f4f7fb; --muted:#a9b6c9; --accent:#8bd3c7; --line:#2b3a52; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at top, #1c3048 0, var(--bg) 58%); color:var(--text); font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
-    main { width:min(920px, calc(100% - 40px)); margin:0 auto; padding:72px 0 48px; }
-    .eyebrow { color:var(--accent); font-size:.8rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
-    h1 { max-width:700px; margin:14px 0; font-size:clamp(2.5rem,8vw,5rem); line-height:1.03; letter-spacing:-.055em; }
-    .intro { max-width:620px; color:var(--muted); font-size:1.1rem; }
-    .panel { margin-top:42px; padding:28px; border:1px solid var(--line); border-radius:22px; background:rgba(23,35,56,.82); }
-    h2 { margin:0 0 8px; font-size:1.25rem; }
-    .languages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:20px; }
-    a.language { display:block; padding:18px; border:1px solid var(--line); border-radius:14px; color:var(--text); text-decoration:none; transition:border-color .2s, transform .2s; }
-    a.language:hover, a.language:focus-visible { border-color:var(--accent); transform:translateY(-2px); outline:none; }
-    .code { color:var(--accent); font-size:.78rem; font-weight:700; letter-spacing:.1em; }
-    .name { display:block; margin-top:5px; font-size:1.1rem; font-weight:700; }
-    .hint { display:block; margin-top:4px; color:var(--muted); font-size:.88rem; }
-    footer { margin-top:34px; color:var(--muted); font-size:.85rem; }
-    @media (max-width:620px) { main { padding-top:48px; } .languages { grid-template-columns:1fr; } .panel { padding:22px; } }
+    :root {
+      color-scheme: dark;
+      --bg: #0d1522;
+      --surface: #141f30;
+      --surface-2: #19273a;
+      --text: #f3f6fb;
+      --muted: #a5b2c5;
+      --accent: #8bd3c7;
+      --line: #2a3a50;
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% -15%, #203651 0, var(--bg) 54%);
+      color: var(--text);
+      font: 16px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; }
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
+    .site-header { border-bottom: 1px solid rgba(165,178,197,.14); }
+    .header-inner {
+      min-height: 76px; display: flex; align-items: center; justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { color: var(--text); text-decoration: none; font-size: 1.3rem; font-weight: 850; letter-spacing: -.045em; }
+    .brand span { color: var(--accent); }
+    .language-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .language-nav a {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px;
+      border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+      text-decoration: none; font-size: .88rem; font-weight: 650;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+    .language-nav a:hover, .language-nav a:focus-visible {
+      color: var(--text); border-color: var(--accent); background: rgba(139,211,199,.08); outline: none;
+    }
+    .hero { padding: 76px 0 54px; }
+    .eyebrow { margin: 0 0 13px; color: var(--accent); font-size: .76rem; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    h1 { max-width: 760px; margin: 0; font-size: clamp(2.6rem, 7vw, 5.4rem); line-height: 1.02; letter-spacing: -.065em; }
+    .hero-copy { max-width: 650px; margin: 22px 0 0; color: var(--muted); font-size: clamp(1rem, 2vw, 1.18rem); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 16px 0 22px; }
+    h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.04em; }
+    .section-note { margin: 5px 0 0; color: var(--muted); font-size: .92rem; }
+    .article-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .article-card {
+      display: flex; flex-direction: column; min-height: 330px; padding: 24px;
+      border: 1px solid var(--line); border-radius: 19px;
+      background: linear-gradient(155deg, rgba(25,39,58,.96), rgba(18,29,44,.96));
+      transition: transform .2s, border-color .2s;
+    }
+    .article-card:hover { transform: translateY(-4px); border-color: rgba(139,211,199,.65); }
+    .card-meta { display: flex; align-items: center; gap: 9px; margin-bottom: 22px; color: var(--muted); font-size: .78rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .flag { font-size: 1.18rem; line-height: 1; }
+    .tag { padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--accent); letter-spacing: .04em; }
+    .article-card h3 { margin: 0 0 12px; font-size: 1.55rem; line-height: 1.2; letter-spacing: -.04em; }
+    .article-card p { margin: 0 0 24px; color: var(--muted); font-size: .96rem; }
+    .read-more { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; color: var(--accent); font-weight: 750; text-decoration: none; }
+    .read-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .read-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 3px; }
+    .translation-note {
+      margin: 28px 0 0; padding: 18px 20px; border: 1px solid var(--line);
+      border-radius: 14px; color: var(--muted); background: rgba(20,31,48,.65); font-size: .9rem;
+    }
+    .translation-note strong { color: var(--text); }
+    footer { margin-top: 76px; padding: 25px 0 34px; border-top: 1px solid rgba(165,178,197,.14); color: var(--muted); font-size: .85rem; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    @media (max-width: 800px) { .article-grid { grid-template-columns: 1fr 1fr; } .hero { padding-top: 58px; } }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 28px, var(--max)); }
+      .header-inner { align-items: flex-start; flex-direction: column; justify-content: center; padding: 17px 0; gap: 13px; }
+      .language-nav { gap: 6px; }
+      .language-nav a { padding: 7px 9px; }
+      .hero { padding: 48px 0 36px; }
+      .article-grid { grid-template-columns: 1fr; }
+      .article-card { min-height: 0; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      footer { margin-top: 54px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
-  <main>
-    <p class="eyebrow">Pipheroes</p>
-    <h1>Stories, ideas, and useful perspectives.</h1>
-    <p class="intro">Explore Pipheroes in the language you prefer. Choose a site below to continue reading.</p>
-    <section class="panel" aria-labelledby="language-title">
-      <h2 id="language-title">Choose your language</h2>
-      <p class="intro">Each language currently opens its existing Pipheroes website.</p>
-      <nav class="languages" aria-label="Language selection">
-        <a class="language" href="https://id.pipheroes.com/">
-          <span class="code">ID</span><span class="name">Bahasa Indonesia</span><span class="hint">Baca dalam Bahasa Indonesia</span>
-        </a>
-        <a class="language" href="https://en.pipheroes.com/">
-          <span class="code">EN</span><span class="name">English</span><span class="hint">Read in English</span>
-        </a>
-        <a class="language" href="https://my.pipheroes.com/">
-          <span class="code">MY</span><span class="name">Bahasa Melayu</span><span class="hint">Baca dalam Bahasa Melayu</span>
-        </a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="Pipheroes homepage">Pipheroes<span>.</span></a>
+      <nav class="language-nav" aria-label="Choose language">
+        <a href="https://id.pipheroes.com/"><span class="flag" aria-hidden="true">🇮🇩</span> ID</a>
+        <a href="https://en.pipheroes.com/"><span class="flag" aria-hidden="true">🇬🇧</span> EN</a>
+        <a href="https://my.pipheroes.com/"><span class="flag" aria-hidden="true">🇲🇾</span> MY</a>
       </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Ideas worth exploring</p>
+      <h1>Stories for curious minds.</h1>
+      <p class="hero-copy">Discover useful perspectives, practical guides, and fresh ideas. Read Pipheroes in the language that feels right to you.</p>
     </section>
-    <footer>© <span id="year">2026</span> Pipheroes. All rights reserved.</footer>
+
+    <section aria-labelledby="articles-title">
+      <div class="section-head">
+        <div>
+          <h2 id="articles-title">Latest articles</h2>
+          <p class="section-note">A first look at the stories published across our three languages.</p>
+        </div>
+      </div>
+
+      <div class="article-grid">
+        <article class="article-card" lang="id">
+          <div class="card-meta"><span class="flag" aria-hidden="true">🇮🇩</span><span>Indonesia</span><span class="tag">Perkenalan</span></div>
+          <h3>Halo Dunia</h3>
+          <p>Selamat datang di Pipheroes! Kenali proyek website multilingual kami dan bagaimana artikel yang sama hadir dalam bahasa Indonesia, English, dan Bahasa Melayu.</p>
+          <a class="read-more" href="previews/id/halo-dunia.html">Baca selengkapnya <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="article-card" lang="en">
+          <div class="card-meta"><span class="flag" aria-hidden="true">🇬🇧</span><span>English</span><span class="tag">Introduction</span></div>
+          <h3>Hello World</h3>
+          <p>Welcome to Pipheroes! Discover our multilingual website experiment and how the same story connects readers in Indonesian, English, and Malay.</p>
+          <a class="read-more" href="previews/en/hello-world.html">Read more <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="article-card" lang="ms">
+          <div class="card-meta"><span class="flag" aria-hidden="true">🇲🇾</span><span>Bahasa Melayu</span><span class="tag">Pengenalan</span></div>
+          <h3>Helo Dunia</h3>
+          <p>Selamat datang ke Pipheroes! Kenali percubaan laman web berbilang bahasa kami dan bagaimana cerita yang sama tersedia dalam bahasa Indonesia, English, dan Bahasa Melayu.</p>
+          <a class="read-more" href="previews/my/helo-dunia.html">Baca selanjutnya <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+
+      <p class="translation-note"><strong>One story, three languages.</strong> Each card opens the matching article preview. Use the language buttons above to visit the existing language websites.</p>
+    </section>
   </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© <span id="year">2026</span> Pipheroes. All rights reserved.</span>
+      <span>Stories, ideas, and useful perspectives.</span>
+    </div>
+  </footer>
   <script>document.getElementById("year").textContent = String(new Date().getFullYear());</script>
 </body>
 </html>
