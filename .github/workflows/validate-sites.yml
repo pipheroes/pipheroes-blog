@@ -1,0 +1,35 @@
+name: Validate multilingual sites
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run build regression tests
+        run: npm test
+      - name: Build production sites
+        run: npm run build
+      - name: Build review previews
+        run: npm run build:preview
+      - name: Verify preview output
+        run: |
+          test -f previews/sites/id/index.html
+          test -f previews/sites/en/index.html
+          test -f previews/sites/my/index.html
+          test -f previews/sites/id/articles/halo-dunia.html
+          test -f previews/sites/en/articles/hello-world.html
+          test -f previews/sites/my/articles/helo-dunia.html
