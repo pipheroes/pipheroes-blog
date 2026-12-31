@@ -1,0 +1,10 @@
+{
+  "name": "pipheroes-blog",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Multilingual static publishing foundation for Pipheroes",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "build:preview": "node scripts/build.js --include-drafts --preview --output previews/sites"
+  }
+}

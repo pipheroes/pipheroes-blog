@@ -1,18 +1,3 @@
-# Dependencies
 node_modules/
-
-# Build output
-_dist/
 dist/
-build/
-
-# Local environment
-.env
-.env.*
-!.env.example
-
-# Editor and operating system files
 .DS_Store
-Thumbs.db
-.vscode/
-.idea/

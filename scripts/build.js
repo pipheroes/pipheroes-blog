@@ -1,0 +1,137 @@
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const args = process.argv.slice(2);
+const includeDrafts = args.includes("--include-drafts");
+const preview = args.includes("--preview");
+const outputArg = args.find((arg) => arg.startsWith("--output="));
+const outputRoot = path.resolve(root, outputArg ? outputArg.slice(9) : "dist");
+const config = JSON.parse(fs.readFileSync(path.join(root, "config/site-config.json"), "utf8"));
+const languageCodes = Object.keys(config.languages);
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function readFrontMatter(source, filePath) {
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!match) throw new Error("Missing front matter: " + filePath);
+  const meta = {};
+  let currentMap = null;
+  for (const line of match[1].split(/\r?\n/)) {
+    const pair = line.match(/^([a-z_]+):\s*(.*)$/);
+    if (pair) {
+      currentMap = null;
+      const key = pair[1];
+      const value = pair[2].trim();
+      if (value) meta[key] = value.replace(/^["']|["']$/g, "");
+      else { meta[key] = {}; currentMap = key; }
+      continue;
+    }
+    const nested = line.match(/^\s+([a-z]+):\s*["']?([^"']+)["']?$/);
+    if (nested && currentMap) meta[currentMap][nested[1]] = nested[2].trim();
+  }
+  return { meta, body: match[2].trim() };
+}
+
+function markdownToHtml(markdown, title) {
+  const blocks = markdown.split(/\n\s*\n/).filter((block, index) => !(index === 0 && block.trim() === "# " + title));
+  return blocks.map((block) => {
+    const heading = block.match(/^(#{1,3})\s+(.+)$/);
+    if (heading) {
+      const level = heading[1].length;
+      return "<h" + level + ">" + escapeHtml(heading[2]) + "</h" + level + ">";
+    }
+    const text = escapeHtml(block.trim()).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
+    return text ? "<p>" + text.replace(/\n/g, "<br>") + "</p>" : "";
+  }).join("\n");
+}
+
+function readArticles() {
+  const articles = [];
+  for (const language of languageCodes) {
+    const dir = path.join(root, "content", language, "articles");
+    if (!fs.existsSync(dir)) continue;
+    for (const file of fs.readdirSync(dir).filter((name) => name.endsWith(".md"))) {
+      const filePath = path.join(dir, file);
+      const parsed = readFrontMatter(fs.readFileSync(filePath, "utf8"), filePath);
+      const meta = parsed.meta;
+      if (meta.language !== language) throw new Error("Language mismatch: " + filePath);
+      if (meta.status !== "published" && !(includeDrafts && meta.status === "draft")) continue;
+      if (!meta.slug || !meta.title) throw new Error("Article requires title and slug: " + filePath);
+      articles.push({ ...meta, body: parsed.body, language, url: "/articles/" + meta.slug + ".html" });
+    }
+  }
+  return articles;
+}
+
+function switcher(currentLanguage, article) {
+  return languageCodes.map((code) => {
+    const language = config.languages[code];
+    const translatedSlug = article && article.translations && article.translations[code];
+    let href;
+    if (preview) {
+      href = code === currentLanguage
+        ? (article ? encodeURIComponent(article.slug) + ".html" : "index.html")
+        : (translatedSlug
+          ? (article ? "../../" : "../") + code + "/articles/" + encodeURIComponent(translatedSlug) + ".html"
+          : (article ? "../../" : "../") + code + "/index.html");
+    } else {
+      href = language.host + (article && translatedSlug ? "/articles/" + encodeURIComponent(translatedSlug) + ".html" : "/");
+    }
+    return '<a href="' + escapeHtml(href) + '"' + (code === currentLanguage ? ' aria-current="page"' : "") + ' aria-label="' + escapeHtml(language.name) + '">' + language.flag + "</a>";
+  }).join("");
+}
+
+function pageShell(languageCode, title, description, content, article) {
+  const language = config.languages[languageCode];
+  const base = preview ? "" : language.host;
+  const css = article ? "../assets/site.css" : "assets/site.css";
+  const js = article ? "../assets/language-switcher.js" : "assets/language-switcher.js";
+  const canonicalPath = article ? article.url : "/";
+  const robots = preview ? '<meta name="robots" content="noindex,nofollow">' : "";
+  const canonical = preview ? "" : '<link rel="canonical" href="' + base + canonicalPath + '">';
+  const alternates = preview || !article ? "" : languageCodes.map((code) => {
+    const slug = article.translations && article.translations[code];
+    if (!slug) return "";
+    return '<link rel="alternate" hreflang="' + config.languages[code].locale + '" href="' + config.languages[code].host + "/articles/" + encodeURIComponent(slug) + '.html">';
+  }).join("");
+  return '<!doctype html>\n<html lang="' + language.locale + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHtml(title) + ' | Pipheroes</title><meta name="description" content="' + escapeHtml(description) + '">' + robots + canonical + alternates + '<link rel="stylesheet" href="' + css + '"></head><body><div class="site-shell"><header class="site-header"><a class="brand" href="' + (preview ? (article ? "../index.html" : "index.html") : base + "/") + '">Pipheroes</a><nav class="language-switcher" data-language-switcher aria-label="Language">' + switcher(languageCode, article) + '</nav></header>' + content + '<footer class="site-footer">© ' + new Date().getFullYear() + ' Pipheroes</footer></div><script src="' + js + '" defer></script></body></html>';
+}
+
+function writeFile(filePath, content) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, content + "\n");
+}
+
+function build() {
+  const articles = readArticles();
+  for (const code of languageCodes) {
+    const language = config.languages[code];
+    const localArticles = articles.filter((article) => article.language === code);
+    const siteDir = path.join(outputRoot, code);
+    fs.rmSync(siteDir, { recursive: true, force: true });
+    fs.mkdirSync(path.join(siteDir, "assets"), { recursive: true });
+    fs.copyFileSync(path.join(root, "shared/css/site.css"), path.join(siteDir, "assets/site.css"));
+    fs.copyFileSync(path.join(root, "shared/js/language-switcher.js"), path.join(siteDir, "assets/language-switcher.js"));
+
+    const cards = localArticles.length
+      ? localArticles.map((article) => '<a class="article-card" href="articles/' + encodeURIComponent(article.slug) + '.html"><h2>' + escapeHtml(article.title) + '</h2><p>' + escapeHtml(article.body.replace(/[#*\n]/g, " ").slice(0, 180)) + '</p></a>').join("")
+      : '<p class="empty-state">' + escapeHtml(language.emptyMessage) + "</p>";
+    const homeContent = '<main><section class="intro"><span class="eyebrow">' + escapeHtml(language.name) + '</span><h1>' + escapeHtml(language.homeTitle) + '</h1><p>Pipheroes — ' + escapeHtml(language.name) + '</p></section><section class="article-list" aria-label="' + escapeHtml(language.homeTitle) + '">' + cards + '</section></main>';
+    writeFile(path.join(siteDir, "index.html"), pageShell(code, language.homeTitle, language.name + " articles from Pipheroes.", homeContent, null));
+
+    for (const article of localArticles) {
+      const body = '<main class="article"><a class="back-link" href="../index.html">← ' + escapeHtml(language.homeTitle) + '</a><span class="eyebrow">' + escapeHtml(language.name) + '</span><h1>' + escapeHtml(article.title) + '</h1><div class="article-body">' + markdownToHtml(article.body, article.title) + '</div></main>';
+      writeFile(path.join(siteDir, "articles", article.slug + ".html"), pageShell(code, article.title, article.title + " — Pipheroes", body, article));
+    }
+  }
+  console.log("Built " + languageCodes.length + " language sites in " + path.relative(root, outputRoot) + " (" + articles.length + " articles).");
+}
+
+build();

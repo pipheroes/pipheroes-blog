@@ -1,22 +1,34 @@
 # Pipheroes Blog
 
-A multilingual publishing project for Pipheroes, starting with the existing Blogger sites in Indonesian, English, and Malay.
+A multilingual static publishing foundation for the three Pipheroes language sites.
 
-## Languages
+## Language sites
 
 - Indonesian (`id`): https://id.pipheroes.com/
 - English (`en`): https://en.pipheroes.com/
 - Malay (`my`): https://my.pipheroes.com/
 
-## Project status
+## Repository structure
 
-This repository is currently a planning and foundation workspace. The existing Blogger sites remain the publishing source until a migration plan is reviewed and approved.
+- `content/{id,en,my}/articles/`: Markdown article sources.
+- `config/`: language and site configuration.
+- `shared/`: shared presentation assets.
+- `scripts/build.js`: static site generator.
+- `previews/sites/{id,en,my}/`: review-only localized site previews.
+- `dist/{id,en,my}/`: production build output (generated and git-ignored).
+- `index.html`: root language selector for `pipheroes.com`.
 
-## Planned foundation
+## Build locally
 
-- Explicit language metadata and URL conventions.
-- Translation relationships between equivalent pages and posts.
-- SEO metadata for canonical URLs and `hreflang`.
-- A content structure that can be adopted without committing to a framework prematurely.
+Requires Node.js 18 or newer. No third-party packages are required.
 
-See [the architecture notes](docs/architecture.md) for the current migration approach.
+```sh
+npm run build
+npm run build:preview
+```
+
+The production build includes only articles marked `status: published`. The preview build includes drafts and adds `noindex,nofollow`.
+
+The current Blogger sites remain unchanged and are still the publishing source of truth. Hosting, DNS, redirects, and live deployment are intentionally outside this change.
+
+See [the architecture notes](docs/architecture.md) for details.
