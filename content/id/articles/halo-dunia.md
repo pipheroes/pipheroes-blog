@@ -1,6 +1,6 @@
 ---
 title: "Halo Dunia"
-date: "2025-04-15"
+date: "2024-04-15"
 slug: "halo-dunia"
 lang: "id"
 excerpt: "Artikel percobaan pertama Pipheroes dalam bahasa Indonesia."
