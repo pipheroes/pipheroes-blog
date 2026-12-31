@@ -1,14 +1,12 @@
 .
 |-- .github/
 |   `-- workflows/
+|       |-- update-file-tree.yml
 |       `-- validate-sites.yml
-|-- .gitignore
-|-- README.md
 |-- config/
 |   |-- languages.json
 |   `-- site-config.json
 |-- content/
-|   |-- README.md
 |   |-- en/
 |   |   `-- articles/
 |   |       `-- hello-world.md
@@ -16,17 +14,16 @@
 |   |   `-- articles/
 |   |       `-- halo-dunia.md
 |   |-- inventory/
-|   |   |-- README.md
 |   |   |-- articles.csv
-|   |   `-- pages.csv
-|   `-- my/
-|       `-- articles/
-|           `-- helo-dunia.md
+|   |   |-- pages.csv
+|   |   `-- README.md
+|   |-- my/
+|   |   `-- articles/
+|   |       `-- helo-dunia.md
+|   `-- README.md
 |-- docs/
 |   |-- architecture.md
 |   `-- content-model.md
-|-- index.html
-|-- package.json
 |-- previews/
 |   |-- en/
 |   |   `-- hello-world.html
@@ -56,8 +53,12 @@
 |-- scripts/
 |   |-- build.js
 |   `-- test-build.js
-`-- shared/
-    |-- css/
-    |   `-- site.css
-    `-- js/
-        `-- language-switcher.js
+|-- shared/
+|   |-- css/
+|   |   `-- site.css
+|   `-- js/
+|       `-- language-switcher.js
+|-- .gitignore
+|-- index.html
+|-- package.json
+`-- README.md
