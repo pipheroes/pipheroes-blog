@@ -17,4 +17,6 @@ This is the first test article for the Pipheroes multilingual website. Through t
 
 Each language has its own page and slug, while all three pages remain connected as translations of the same article.
 
+Use the language selector on this page to open the translated version of this article.
+
 Thank you for being part of the Pipheroes journey. See you in the next article!
