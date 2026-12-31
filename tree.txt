@@ -7,18 +7,24 @@
 |   `-- site-config.json
 |-- content/
 |   |-- en/
-|   |   `-- articles/
-|   |       `-- hello-world.md
+|   |   |-- articles/
+|   |   |   `-- hello-world.md
+|   |   `-- pages/
+|   |       `-- start-here.md
 |   |-- id/
-|   |   `-- articles/
-|   |       `-- halo-dunia.md
+|   |   |-- articles/
+|   |   |   `-- halo-dunia.md
+|   |   `-- pages/
+|   |       `-- mulai-di-sini.md
 |   |-- inventory/
 |   |   |-- articles.csv
 |   |   |-- pages.csv
 |   |   `-- README.md
 |   |-- my/
-|   |   `-- articles/
-|   |       `-- helo-dunia.md
+|   |   |-- articles/
+|   |   |   `-- helo-dunia.md
+|   |   `-- pages/
+|   |       `-- mula-di-sini.md
 |   `-- README.md
 |-- docs/
 |   |-- architecture.md
