@@ -17,4 +17,6 @@ Ini adalah artikel pertama dalam versi percobaan website multilingual Pipheroes.
 
 Setiap bahasa memiliki halaman dan slug sendiri, tetapi ketiganya saling terhubung sebagai terjemahan dari artikel yang sama.
 
+Gunakan pilihan bahasa pada halaman ini untuk membuka versi terjemahan artikel.
+
 Terima kasih telah menjadi bagian dari perjalanan Pipheroes. Sampai jumpa di artikel berikutnya!
