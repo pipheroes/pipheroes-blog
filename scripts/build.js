@@ -27,7 +27,7 @@ function validateSiteConfig() {
   for (const [code, language] of Object.entries(config.languages)) {
     if (!/^[a-z]{2}$/.test(code)) throw new Error("Invalid language code in site config: " + code);
     if (!language || typeof language !== "object" || Array.isArray(language)) throw new Error("Invalid language configuration: " + code);
-    for (const field of ["name", "nativeName", "host", "locale", "flag", "homeTitle", "emptyMessage"]) {
+    for (const field of ["name", "nativeName", "host", "locale", "flag", "homeTitle", "emptyMessage", "siteTitle", "siteDescription"]) {
       if (typeof language[field] !== "string" || !language[field].trim()) {
         throw new Error("Language '" + code + "' requires a non-empty " + field + ".");
       }
@@ -344,7 +344,8 @@ function pageShell(languageCode, title, description, content, item, availableIte
     return target ? '<link rel="alternate" hreflang="' + config.languages[code].locale + '" href="' + config.languages[code].host + (contentType === "page" ? pageUrl(target) : articleUrl(target)) + '">' : "";
   }).join("");
   const homeHref = preview ? (hasItem ? "../index.html" : "index.html") : base + "/";
-  return '<!doctype html>\n<html lang="' + language.locale + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHtml(title) + ' | Pipheroes</title><meta name="description" content="' + escapeHtml(description) + '">' + robots + canonical + alternates + '<link rel="stylesheet" href="' + css + '"></head><body><div class="site-shell"><header class="site-header"><a class="brand" href="' + homeHref + '">Pipheroes</a><nav class="language-switcher" data-language-switcher aria-label="Language">' + switcher(languageCode, item, availableItems, contentType) + '</nav></header>' + content + '<footer class="site-footer">© ' + new Date().getFullYear() + ' Pipheroes</footer></div><script src="' + js + '" defer></script></body></html>';
+  const seoTitle = item ? title + " | " + language.siteTitle : language.siteTitle;
+  return '<!doctype html>\n<html lang="' + language.locale + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHtml(seoTitle) + '</title><meta name="description" content="' + escapeHtml(language.siteDescription) + '"><meta property="og:type" content="website"><meta property="og:site_name" content="' + escapeHtml(language.siteTitle) + '"><meta property="og:title" content="' + escapeHtml(seoTitle) + '"><meta property="og:description" content="' + escapeHtml(language.siteDescription) + '"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="' + escapeHtml(seoTitle) + '"><meta name="twitter:description" content="' + escapeHtml(language.siteDescription) + '">' + robots + canonical + alternates + '<link rel="stylesheet" href="' + css + '"></head><body><div class="site-shell"><header class="site-header"><a class="brand" href="' + homeHref + '">' + escapeHtml(language.siteTitle) + '</a><nav class="language-switcher" data-language-switcher aria-label="Language">' + switcher(languageCode, item, availableItems, contentType) + '</nav></header>' + content + '<footer class="site-footer">© ' + new Date().getFullYear() + ' Pipheroes</footer></div><script src="' + js + '" defer></script></body></html>';
 }
 
 function writeFile(filePath, content) {
@@ -374,7 +375,7 @@ function build() {
       : '<p class="empty-state">' + escapeHtml(language.emptyMessage) + "</p>";
     const localPages = pages.filter((page) => page.language === code);
     const pageLinks = localPages.map((page) => '<a class="article-card" href="p/' + encodeURIComponent(page.slug) + '.html"><h2>' + escapeHtml(page.title) + '</h2></a>').join("");
-    const home = '<main><section class="intro"><span class="eyebrow">' + escapeHtml(language.name) + '</span><h1>' + escapeHtml(language.homeTitle) + '</h1><p>Pipheroes — ' + escapeHtml(language.name) + '</p></section><section class="article-list" aria-label="' + escapeHtml(language.homeTitle) + '">' + pageLinks + cards + '</section></main>';
+    const home = '<main><section class="intro"><span class="eyebrow">' + escapeHtml(language.name) + '</span><h1>' + escapeHtml(language.siteTitle) + '</h1><p>' + escapeHtml(language.siteDescription) + '</p></section><section class="article-list" aria-label="' + escapeHtml(language.homeTitle) + '">' + pageLinks + cards + '</section></main>';
     writeFile(path.join(siteDir, "index.html"), pageShell(code, language.homeTitle, language.name + " articles and pages from Pipheroes.", home, null, availableArticles));
     for (const page of localPages) {
       const body = '<main class="article"><a class="back-link" href="../index.html">← ' + escapeHtml(language.homeTitle) + '</a><span class="eyebrow">' + escapeHtml(language.name) + '</span><h1>' + escapeHtml(page.title) + '</h1><div class="article-body">' + markdownToHtml(page.body, page.title) + '</div></main>';
