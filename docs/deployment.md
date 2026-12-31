@@ -22,6 +22,10 @@ This repository builds three language-specific static sites and publishes each o
    - `pipheroes-en`: `enn.pipheroes.com`
    - `pipheroes-my`: `myy.pipheroes.com`
 
+## Deployment verification
+
+The workflow file being present does not by itself confirm that automated publishing is active. Treat deployment as verified only after a successful `Deploy language sites` run and confirmation that each destination repository has a populated `gh-pages` branch. Before running it, confirm that the `PIPHEROES_DEPLOY_TOKEN` Actions secret exists in `pipheroes-blog` and grants Contents read/write access to all three destination repositories. Secret values cannot be inspected through the repository API. If the workflow fails, review its run logs before changing Pages settings or DNS.
+
 ## DNS setup
 
 At the DNS provider for `pipheroes.com`, create these CNAME records:

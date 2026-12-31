@@ -58,6 +58,10 @@ try {
     assert.match(home, /noindex,nofollow/, language + " preview homepage must not be indexed");
     assert.match(page, /noindex,nofollow/, language + " preview article must not be indexed");
     assert.ok(page.includes("<h1>" + article.title + "</h1>"), language + " article title missing");
+    const articleDescription = article.title + " — Pipheroes";
+    assert.ok(page.includes('<meta name="description" content="' + articleDescription + '">'), language + " article meta description missing");
+    assert.ok(page.includes('<meta property="og:description" content="' + articleDescription + '">'), language + " article Open Graph description missing");
+    assert.ok(page.includes('<meta name="twitter:description" content="' + articleDescription + '">'), language + " article Twitter description missing");
     for (const foreignTitle of article.forbidden) {
       assert.ok(!home.includes(foreignTitle), language + " homepage contains " + foreignTitle);
       assert.ok(!page.includes(foreignTitle), language + " article contains " + foreignTitle);

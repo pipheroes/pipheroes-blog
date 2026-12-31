@@ -21,7 +21,8 @@ The existing Blogger domains `id.pipheroes.com`, `en.pipheroes.com`, and `my.pip
 - `shared/`: common CSS and JavaScript assets.
 - `scripts/build.js`: dependency-free static site generator.
 - `dist/{language}/`: production build output (generated locally; ignored by Git).
-- `previews/sites/{language}/`: review-only output generated with draft content and `noindex,nofollow`.
+- `previews/{language}/`: article preview pages linked from the root landing page.
+- `previews/sites/{language}/`: generated review-only site output with draft content and `noindex,nofollow`.
 - Root `index.html`: language-selection landing page for `pipheroes.com`.
 
 Each generated language folder is the document root for its matching language site. Each output contains only content for that language.
