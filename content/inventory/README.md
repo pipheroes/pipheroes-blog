@@ -13,7 +13,7 @@ The inventory is a planning record only. Blogger remains the publishing source, 
 
 Both inventory files use the same core metadata:
 
-- `source_language`: one of the language codes defined in `config/languages.json`: `id`, `en`, or `my`.
+- `source_language`: one of the language codes defined in `config/site-config.json`: `id`, `en`, or `my`.
 - `title`, `slug`, and `source_url`: details copied from the source page. Preserve the complete Blogger URL exactly as it appears in the browser, including its query string when present.
 - `translation_group`: a proposed grouping key for pages or posts that may be translations of one another.
 - `translation_status`: one of `unverified`, `verified`, or `not_translated`.
