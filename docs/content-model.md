@@ -39,6 +39,18 @@ Page or article body in Markdown.
 - Content cannot point to itself as a translation.
 - Do not add a translation entry until its corresponding translation exists.
 
+## Language switcher
+
+Every generated homepage, article, and static page includes all three language flags from `config/site-config.json`.
+
+- The active language is marked with `aria-current="page"`.
+- On a homepage, each flag opens the matching language homepage.
+- On an article or static page, a flag opens the matching translation when its reciprocal translation is available.
+- If that translation is not available in the production build, the flag opens the destination language homepage.
+- Production destinations use the configured test hosts: `idd.pipheroes.com`, `enn.pipheroes.com`, and `myy.pipheroes.com`.
+
+The language switcher is generated centrally by `scripts/build.js`; do not maintain separate flag links in the three deployment repositories.
+
 ## Publishing
 
 Keep new content as `draft` while it is being reviewed. Change the status to `published` only when it is ready for production.
