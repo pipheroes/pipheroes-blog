@@ -232,7 +232,8 @@ async function buildLanguage(language) {
     const location = new URL(article.url, SITE_ORIGINS[language]).toString();
     return `  <url><loc>${escapeHtml(location)}</loc><lastmod>${article.publishedAt}</lastmod></url>`;
   });
-  sitemapEntries.unshift(`  <url><loc>${escapeHtml(SITE_ORIGINS[language] + "/")}</loc></url>`);\n  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries.join("\n")}\n</urlset>\n`;
+  sitemapEntries.unshift(`  <url><loc>${escapeHtml(SITE_ORIGINS[language] + "/")}</loc></url>`);
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries.join("\n")}\n</urlset>\n`;
   await fs.writeFile(path.join(outputDirectory, "sitemap.xml"), sitemap, "utf8");
 
   return { language, articleCount: articles.length };
