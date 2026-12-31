@@ -2,7 +2,7 @@
 title: "Hello World"
 slug: "hello-world"
 language: "en"
-status: "draft"
+status: "published"
 translation_group: "hello-world"
 translations:
   id: "halo-dunia"
