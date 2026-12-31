@@ -1,34 +1,37 @@
 # GitHub Pages deployment setup
 
-This repository builds three language-specific static sites and publishes each output to a separate GitHub repository. The temporary testing domains are deliberately different from the current Blogger domains.
+The publishing source is `pipheroes-blog`. Each language repository independently checks out the public source, runs its tests and production build, and publishes only its own language output using that repository's built-in `GITHUB_TOKEN`.
 
-## Destination mapping
+This design does not require a personal access token or the `PIPHEROES_DEPLOY_TOKEN` secret.
 
-| Build output | Destination repository | Custom domain |
+## Repository mapping
+
+| Source output | Destination repository | Custom domain |
 |---|---|---|
 | `dist/id` | `pipheroes/pipheroes-id` | `idd.pipheroes.com` |
 | `dist/en` | `pipheroes/pipheroes-en` | `enn.pipheroes.com` |
 | `dist/my` | `pipheroes/pipheroes-my` | `myy.pipheroes.com` |
 
-## One-time GitHub setup
+## One-time GitHub Pages setup
 
-1. Create the three repositories above under the `pipheroes` account. Public repositories are suitable for GitHub Pages on the free plan.
-2. Create a fine-grained personal access token limited to these three repositories, with **Contents: Read and write** permission.
-3. In `pipheroes-blog`, open **Settings → Secrets and variables → Actions → New repository secret**.
-4. Name the secret `PIPHEROES_DEPLOY_TOKEN` and paste the token value.
-5. In each destination repository, open **Settings → Pages** and select **Deploy from a branch**, branch `gh-pages`, folder `/ (root)`.
-6. Add the matching custom domain in each repository's Pages settings:
-   - `pipheroes-id`: `idd.pipheroes.com`
-   - `pipheroes-en`: `enn.pipheroes.com`
-   - `pipheroes-my`: `myy.pipheroes.com`
+After merging the deployment workflow PR in each destination repository:
 
-## Deployment verification
+1. Open that repository's **Settings → Pages**.
+2. Select **Deploy from a branch**.
+3. Select branch `gh-pages` and folder `/ (root)`.
+4. Confirm the custom domain matches the repository mapping above.
 
-The workflow file being present does not by itself confirm that automated publishing is active. Treat deployment as verified only after a successful `Deploy language sites` run and confirmation that each destination repository has a populated `gh-pages` branch. Before running it, confirm that the `PIPHEROES_DEPLOY_TOKEN` Actions secret exists in `pipheroes-blog` and grants Contents read/write access to all three destination repositories. Secret values cannot be inspected through the repository API. If the workflow fails, review its run logs before changing Pages settings or DNS.
+The workflow creates or updates the `gh-pages` branch on its first successful run. It runs every 15 minutes and can also be started manually from **Actions → Deploy [language] site → Run workflow**. Scheduled runs may be delayed by GitHub.
 
-## DNS setup
+## Permissions
 
-At the DNS provider for `pipheroes.com`, create these CNAME records:
+Each destination workflow declares `contents: write` and uses its own repository-scoped `GITHUB_TOKEN` to publish to its own `gh-pages` branch. The source repository is public, so checking it out does not require a cross-repository credential.
+
+No personal access token, `PIPHEROES_DEPLOY_TOKEN` secret, cross-repository write permission, DNS edit, or Blogger change is needed.
+
+## DNS
+
+The temporary testing domains remain:
 
 | Type | Name | Target |
 |---|---|---|
@@ -36,12 +39,10 @@ At the DNS provider for `pipheroes.com`, create these CNAME records:
 | CNAME | `enn` | `pipheroes.github.io` |
 | CNAME | `myy` | `pipheroes.github.io` |
 
-Do not edit the existing `id`, `en`, or `my` DNS records. The new records use separate names.
+Do not edit the existing `id`, `en`, or `my` DNS records. DNS changes are not part of this deployment workflow.
 
-After DNS has propagated and GitHub has verified each custom domain, enable **Enforce HTTPS** in each repository's Pages settings.
+## Deployment behavior
 
-## Deployment
+Each destination repository checks out the latest `main` branch of `pipheroes-blog`, runs `npm test` and `npm run build`, adds its own `CNAME`, and publishes only its language folder. Draft content remains excluded by the production build.
 
-The workflow runs after changes are pushed to `main`, or manually through **Actions → Deploy language sites → Run workflow**. It builds production output only; articles marked `draft` are excluded. Each destination receives only its own language folder and a matching `CNAME` file.
-
-The workflow does not create repositories, configure Pages settings, create DNS records, or change Blogger. Complete the one-time setup before running it.
+Merge the three destination workflow PRs first. Then merge the source-repository PR that removes the old cross-repository publishing workflow. Finally, run each destination workflow manually once and verify its `gh-pages` branch and Pages deployment.
