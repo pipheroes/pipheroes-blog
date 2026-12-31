@@ -21,12 +21,14 @@ function readArticle(filePath, languageCode) {
   if (path.basename(filePath) !== meta.slug + ".md") throw new Error("Article filename does not match slug: " + filePath);
   if (!meta.title) throw new Error("Article title is required: " + filePath);
   const publishedAt = meta.published_at || meta.date || "";
+  if (publishedAt && (!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt) || new Date(publishedAt + "T00:00:00Z").toISOString().slice(0, 10) !== publishedAt)) throw new Error("published_at must use a valid YYYY-MM-DD date: " + filePath);
   if (meta.status === "published" && publishedAt && !/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)) throw new Error("published_at must use YYYY-MM-DD: " + filePath);
   const excerpt = match[2].replace(/^---[\s\S]*?---\s*/, "").replace(/^#{1,6}\s+/gm, "").replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[\x60*_~>#]/g, "").replace(/\s+/g, " ").trim().slice(0, 180);
   const language = config.languages[languageCode];
   const host = new URL(language.host);
   if (host.protocol !== "https:") throw new Error("Language host must use HTTPS: " + languageCode);
-  return { title: meta.title, slug: meta.slug, language: languageCode, languageName: language.name, flag: language.flag, excerpt, publishedAt, status: meta.status, url: host.origin + "/articles/" + encodeURIComponent(meta.slug) + ".html" };
+  const articlePath = publishedAt ? "/" + publishedAt.slice(0, 4) + "/" + publishedAt.slice(5, 7) + "/" + encodeURIComponent(meta.slug) + ".html" : "/articles/" + encodeURIComponent(meta.slug) + ".html";
+  return { title: meta.title, slug: meta.slug, language: languageCode, languageName: language.name, flag: language.flag, excerpt, publishedAt, status: meta.status, url: host.origin + articlePath };
 }
 function buildFeed() {
   const articles = [];

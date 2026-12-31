@@ -81,6 +81,24 @@ try {
     }
   }
 
+  const datedArticles = {
+    id: { slug: "apa-itu-trading-forex", path: "2025/04/apa-itu-trading-forex.html", title: "Apa Itu Trading Forex?", links: ["../../../en/2025/04/what-is-forex-trading.html", "../../../my/2025/04/apa-itu-trading-forex.html"] },
+    en: { slug: "what-is-forex-trading", path: "2025/04/what-is-forex-trading.html", title: "What Is Forex Trading?", links: ["../../../id/2025/04/apa-itu-trading-forex.html", "../../../my/2025/04/apa-itu-trading-forex.html"] },
+    my: { slug: "apa-itu-trading-forex", path: "2025/04/apa-itu-trading-forex.html", title: "Apa Itu Trading Forex?", links: ["../../../id/2025/04/apa-itu-trading-forex.html", "../../../en/2025/04/what-is-forex-trading.html"] }
+  };
+  for (const [language, article] of Object.entries(datedArticles)) {
+    const productionPath = path.join(tempRoot, "production", language, article.path);
+    const previewPath = path.join(tempRoot, "preview", language, article.path);
+    assert.ok(fs.existsSync(productionPath), language + " dated article must be generated in production");
+    assert.ok(fs.existsSync(previewPath), language + " dated article must be generated in preview");
+    const html = fs.readFileSync(previewPath, "utf8");
+    assert.ok(html.includes("<h1>" + article.title + "</h1>"), language + " dated article title missing");
+    assert.ok(html.includes("../../assets/site.css"), language + " dated article stylesheet path missing");
+    for (const link of article.links) assert.ok(html.includes('href="' + link + '"'), language + " dated article translation link missing: " + link);
+    const host = ({ id: "idd", en: "enn", my: "myy" })[language];
+    assert.ok(fs.readFileSync(productionPath, "utf8").includes('rel="canonical" href="https://' + host + '.pipheroes.com/2025/04/' + article.slug + '.html"'));
+  }
+
   for (const language of ["id", "en", "my"]) {
     const slug = { id: "mulai-di-sini", en: "start-here", my: "mula-di-sini" }[language];
     const page = read("preview/" + language + "/p/" + slug + ".html");

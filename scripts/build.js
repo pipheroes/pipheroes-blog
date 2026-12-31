@@ -243,6 +243,8 @@ function readAllArticles() {
         throw new Error("Article requires a valid translation_group: " + filePath);
       }
       if (!["draft", "published"].includes(meta.status)) throw new Error("Invalid article status in " + filePath + ": " + meta.status);
+      const publishedAt = meta.published_at || meta.date;
+      if (publishedAt && (!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt) || new Date(publishedAt + "T00:00:00Z").toISOString().slice(0, 10) !== publishedAt)) throw new Error("Invalid published_at date; use YYYY-MM-DD: " + filePath);
       if (parsed.body && typeof parsed.body !== "string") throw new Error("Invalid article body in " + filePath);
       if (meta.translations !== undefined && (!meta.translations || typeof meta.translations !== "object" || Array.isArray(meta.translations))) {
         throw new Error("Article translations must be a language-to-slug map: " + filePath);
@@ -304,7 +306,9 @@ function validateTranslations(items, contentType) {
 }
 
 function articleUrl(article) {
-  return "/articles/" + encodeURIComponent(article.slug) + ".html";
+  const publishedAt = article.published_at || article.date;
+  if (!publishedAt) return "/articles/" + encodeURIComponent(article.slug) + ".html";
+  return "/" + publishedAt.slice(0, 4) + "/" + publishedAt.slice(5, 7) + "/" + encodeURIComponent(article.slug) + ".html";
 }
 
 function pageUrl(page) {
@@ -318,23 +322,28 @@ function switcher(currentLanguage, item, availableItems, contentType = "article"
     const target = slug && availableItems.get(code + ":" + slug);
     let href;
     if (preview) {
-      href = contentType === "page"
-        ? (code === currentLanguage ? encodeURIComponent(item.slug) + ".html" : (target ? "../../" + code + "/p/" + encodeURIComponent(target.slug) + ".html" : "../../" + code + "/index.html"))
-        : (code === currentLanguage ? (item ? encodeURIComponent(item.slug) + ".html" : "index.html")
-          : (target ? (item ? "../../" : "../") + code + "/articles/" + encodeURIComponent(target.slug) + ".html"
-            : (item ? "../../" : "../") + code + "/index.html"));
+      if (contentType === "page") {
+        href = code === currentLanguage ? encodeURIComponent(item.slug) + ".html"
+          : (target ? "../../" + code + "/p/" + encodeURIComponent(target.slug) + ".html" : "../../" + code + "/index.html");
+      } else {
+        const from = path.posix.join(currentLanguage, item ? path.posix.dirname(articleUrl(item).slice(1)) : "");
+        const targetPath = target ? path.posix.join(code, articleUrl(target).slice(1)) : path.posix.join(code, "index.html");
+        href = code === currentLanguage && item ? path.posix.basename(articleUrl(item)) : path.posix.relative(from, targetPath);
+        if (!href) href = "index.html";
+      }
     } else {
       href = language.host + (target ? (contentType === "page" ? pageUrl(target) : articleUrl(target)) : "/");
     }
     return '<a href="' + escapeHtml(href) + '"' + (code === currentLanguage ? ' aria-current="page"' : "") + ' aria-label="' + escapeHtml(language.name) + '">' + language.flag + "</a>";
   }).join("");
 }
-
 function pageShell(languageCode, title, description, content, item, availableItems, contentType = "article") {
   const language = config.languages[languageCode], base = language.host;
   const hasItem = Boolean(item);
-  const css = hasItem ? "../assets/site.css" : "assets/site.css";
-  const js = hasItem ? "../assets/language-switcher.js" : "assets/language-switcher.js";
+  const itemPath = item ? (contentType === "page" ? pageUrl(item) : articleUrl(item)).slice(1) : "";
+  const assetPrefix = hasItem ? "../".repeat(path.posix.dirname(itemPath).split("/").filter(Boolean).length) : "";
+  const css = assetPrefix + "assets/site.css";
+  const js = assetPrefix + "assets/language-switcher.js";
   const itemUrl = item ? (contentType === "page" ? pageUrl(item) : articleUrl(item)) : "/";
   const canonical = preview ? "" : '<link rel="canonical" href="' + base + itemUrl + '">';
   const robots = preview ? '<meta name="robots" content="noindex,nofollow">' : "";
@@ -343,7 +352,7 @@ function pageShell(languageCode, title, description, content, item, availableIte
     const target = slug && availableItems.get(code + ":" + slug);
     return target ? '<link rel="alternate" hreflang="' + config.languages[code].locale + '" href="' + config.languages[code].host + (contentType === "page" ? pageUrl(target) : articleUrl(target)) + '">' : "";
   }).join("");
-  const homeHref = preview ? (hasItem ? "../index.html" : "index.html") : base + "/";
+  const homeHref = preview ? (hasItem ? assetPrefix + "index.html" : "index.html") : base + "/";
   const seoTitle = item ? title + " | " + language.siteTitle : language.siteTitle;
   const seoDescription = item ? description : language.siteDescription;
   return '<!doctype html>\n<html lang="' + language.locale + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHtml(seoTitle) + '</title><meta name="description" content="' + escapeHtml(seoDescription) + '"><meta property="og:type" content="website"><meta property="og:site_name" content="' + escapeHtml(language.siteTitle) + '"><meta property="og:title" content="' + escapeHtml(seoTitle) + '"><meta property="og:description" content="' + escapeHtml(seoDescription) + '"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="' + escapeHtml(seoTitle) + '"><meta name="twitter:description" content="' + escapeHtml(seoDescription) + '">' + robots + canonical + alternates + '<link rel="stylesheet" href="' + css + '"></head><body><div class="site-shell"><header class="site-header"><a class="brand" href="' + homeHref + '">' + escapeHtml(language.siteTitle) + '</a><nav class="language-switcher" data-language-switcher aria-label="Language">' + switcher(languageCode, item, availableItems, contentType) + '</nav></header>' + content + '<footer class="site-footer">© ' + new Date().getFullYear() + ' Pipheroes</footer></div><script src="' + js + '" defer></script></body></html>';
@@ -372,7 +381,7 @@ function build() {
     fs.copyFileSync(path.join(root, "shared/css/site.css"), path.join(siteDir, "assets/site.css"));
     fs.copyFileSync(path.join(root, "shared/js/language-switcher.js"), path.join(siteDir, "assets/language-switcher.js"));
     const cards = localArticles.length
-      ? localArticles.map((article) => '<a class="article-card" href="articles/' + encodeURIComponent(article.slug) + '.html"><h2>' + escapeHtml(article.title) + '</h2><p>' + escapeHtml(article.body.replace(/[#*\n]/g, " ").slice(0, 180)) + '</p></a>').join("")
+      ? localArticles.map((article) => '<a class="article-card" href="' + articleUrl(article).slice(1) + '"><h2>' + escapeHtml(article.title) + '</h2><p>' + escapeHtml(article.body.replace(/[#*\n]/g, " ").slice(0, 180)) + '</p></a>').join("")
       : '<p class="empty-state">' + escapeHtml(language.emptyMessage) + "</p>";
     const localPages = pages.filter((page) => page.language === code);
     const pageLinks = localPages.map((page) => '<a class="article-card" href="p/' + encodeURIComponent(page.slug) + '.html"><h2>' + escapeHtml(page.title) + '</h2></a>').join("");
@@ -383,8 +392,9 @@ function build() {
       writeFile(path.join(siteDir, "p", page.slug + ".html"), pageShell(code, page.title, page.title + " — Pipheroes", body, page, availablePages, "page"));
     }
     for (const article of localArticles) {
-      const body = '<main class="article"><a class="back-link" href="../index.html">← ' + escapeHtml(language.homeTitle) + '</a><span class="eyebrow">' + escapeHtml(language.name) + '</span><h1>' + escapeHtml(article.title) + '</h1><div class="article-body">' + markdownToHtml(article.body, article.title) + '</div></main>';
-      writeFile(path.join(siteDir, "articles", article.slug + ".html"), pageShell(code, article.title, article.title + " — Pipheroes", body, article, availableArticles));
+      const backHref = "../".repeat(path.posix.dirname(articleUrl(article).slice(1)).split("/").filter(Boolean).length) + "index.html";
+      const body = '<main class="article"><a class="back-link" href="' + backHref + '">← ' + escapeHtml(language.homeTitle) + '</a><span class="eyebrow">' + escapeHtml(language.name) + '</span><h1>' + escapeHtml(article.title) + '</h1><div class="article-body">' + markdownToHtml(article.body, article.title) + '</div></main>';
+      writeFile(path.join(siteDir, articleUrl(article).slice(1)), pageShell(code, article.title, article.title + " — Pipheroes", body, article, availableArticles));
     }
   }
   console.log("Built " + languageCodes.length + " language sites in " + path.relative(root, outputRoot) + " (" + articles.length + " articles, " + pages.length + " pages).");
