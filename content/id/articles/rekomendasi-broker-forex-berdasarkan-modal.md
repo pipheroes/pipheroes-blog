@@ -35,7 +35,7 @@ Jika Anda baru memulai trading forex dengan modal terbatas, akun cent adalah pil
 - Risiko lebih mudah dikontrol
 - Cocok untuk membangun pengalaman trading pertama
 
-[🚀 Buka Akun Valetax](https://id.pipheroes.com/p/valetax.html)
+<a href="https://id.pipheroes.com/p/valetax.html" target="_blank" rel="nofollow sponsored">🚀 Buka Akun Valetax</a>
 
 ---
 
@@ -53,7 +53,7 @@ Dengan modal pada kisaran ini, trader dapat lebih leluasa mengatur manajemen ris
 - Dapat digunakan untuk pengembangan strategi trading
 - Risiko relatif lebih terkontrol
 
-[🚀 Buka Akun Exness](https://id.pipheroes.com/p/exness.html)
+<a href="https://id.pipheroes.com/p/exness.html">🚀 Buka Akun Exness</a>
 
 ---
 
@@ -71,7 +71,7 @@ Akun standard memberikan fleksibilitas yang lebih besar untuk pengembangan strat
 - Cocok untuk trader pemula hingga menengah
 - Fleksibel untuk pengembangan kemampuan trading
 
-[🚀 Buka Akun FBS](https://id.pipheroes.com/p/fbs.html)
+<a href="https://id.pipheroes.com/p/fbs.html" target="_blank" rel="nofollow sponsored">🚀 Buka Akun FBS</a>
 
 ---
 
@@ -89,7 +89,7 @@ Broker ini banyak digunakan oleh trader aktif karena menawarkan berbagai pilihan
 - Cocok untuk pengembangan strategi jangka panjang
 - Dapat digunakan untuk berbagai gaya trading
 
-[🚀 Buka Akun IC Markets](https://icmarkets.com/?camp=91088)
+<a href="https://icmarkets.com/?camp=91088" target="_blank" rel="nofollow sponsored">🚀 Buka Akun IC Markets</a>
 
 ---
 
