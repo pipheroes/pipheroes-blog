@@ -8,15 +8,13 @@ translationGroup: start-here
 language: id
 contentType: page
 slug: mulai-di-sini
- title: Mulai di Sini
+title: Mulai di Sini
 status: published
 canonicalUrl: https://id.pipheroes.com/p/mulai-di-sini.html
 translations:
   en: https://en.pipheroes.com/p/start-here.html
   my: https://my.pipheroes.com/p/mula-di-sini.html
 ```
-
-Remove the accidental leading space before `title` when implementing a parser; this example is illustrative only.
 
 ## Rules
 
