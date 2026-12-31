@@ -1,0 +1,65 @@
+name: Update repository file tree
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-file-tree
+  cancel-in-progress: false
+
+jobs:
+  update-tree:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Generate tree.txt
+        shell: bash
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+
+          root = Path(".")
+          excluded = {".git", "node_modules", "dist", ".next", "coverage"}
+          lines = ["."]
+
+          def walk(directory: Path, prefix: str = "") -> None:
+              entries = [
+                  path for path in directory.iterdir()
+                  if path.name not in excluded
+                  and path.name != "tree.txt"
+                  and not path.name.startswith(".DS_Store")
+              ]
+              entries.sort(key=lambda path: (path.is_file(), path.name.lower()))
+
+              for index, path in enumerate(entries):
+                  last = index == len(entries) - 1
+                  branch = "`-- " if last else "|-- "
+                  lines.append(f"{prefix}{branch}{path.name}{'/' if path.is_dir() else ''}")
+                  if path.is_dir():
+                      walk(path, prefix + ("    " if last else "|   "))
+
+          walk(root)
+          Path("tree.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Commit updated tree
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tree.txt
+          if git diff --cached --quiet; then
+            echo "tree.txt is already up to date."
+            exit 0
+          fi
+          git commit -m "chore: update repository file tree"
+          git push
