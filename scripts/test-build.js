@@ -69,7 +69,16 @@ try {
     for (const link of article.links) assert.ok(page.includes('href="' + link + '"'), language + " translation link missing: " + link);
     assert.ok(fs.existsSync(path.join(tempRoot, "production", language, "index.html")));
     const productionHome = read("production/" + language + "/index.html");
-    assert.ok(!productionHome.includes(article.title), language + " draft leaked into production");
+    const sourceArticle = fs.readFileSync(path.join(root, "content", language, "articles", article.slug + ".md"), "utf8");
+    const isPublished = /^status:\s*["']published["']\s*$/m.test(sourceArticle);
+    const productionArticlePath = path.join(tempRoot, "production", language, "articles", article.slug + ".html");
+    if (isPublished) {
+      assert.ok(productionHome.includes(article.title), language + " published article missing from production");
+      assert.ok(fs.existsSync(productionArticlePath), language + " published article page missing from production");
+    } else {
+      assert.ok(!productionHome.includes(article.title), language + " draft leaked into production");
+      assert.ok(!fs.existsSync(productionArticlePath), language + " draft article page leaked into production");
+    }
   }
 
   for (const language of ["id", "en", "my"]) {
