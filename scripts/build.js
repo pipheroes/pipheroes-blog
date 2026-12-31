@@ -119,6 +119,69 @@ function renderArticle(article, html, canonicalUrl) {
 `;
 }
 
+function renderHomepage(language, articles) {
+  const labels = {
+    id: { title: "Artikel terbaru", description: "Cerita, wawasan, dan ide dari Pipheroes.", empty: "Belum ada artikel yang diterbitkan.", readMore: "Baca selengkapnya" },
+    en: { title: "Latest articles", description: "Stories, insights, and ideas from Pipheroes.", empty: "No articles have been published yet.", readMore: "Read more" },
+    my: { title: "Artikel terkini", description: "Cerita, pandangan, dan idea daripada Pipheroes.", empty: "Belum ada artikel diterbitkan.", readMore: "Baca selanjutnya" }
+  }[language];
+  const lang = language === "my" ? "ms" : language;
+  const canonicalUrl = SITE_ORIGINS[language] + "/";
+  const articleList = articles.length
+    ? articles.map((article) => `<article class="article-card">
+      <time datetime="${escapeHtml(article.publishedAt)}">${escapeHtml(article.publishedAt)}</time>
+      <h2><a href="${escapeHtml(article.url)}">${escapeHtml(article.title)}</a></h2>
+      <p>${escapeHtml(article.excerpt)}</p>
+      <a class="read-more" href="${escapeHtml(article.url)}">${labels.readMore} →</a>
+    </article>`).join("\\n")
+    : `<p class="empty-state">${labels.empty}</p>`;
+
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="${escapeHtml(labels.description)}">
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pipheroes | ${escapeHtml(labels.title)}">
+  <meta property="og:description" content="${escapeHtml(labels.description)}">
+  <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
+  <title>Pipheroes | ${escapeHtml(labels.title)}</title>
+  <style>
+    :root { color-scheme: dark; --bg: #0d1522; --surface: #141f30; --text: #f3f6fb; --muted: #a5b2c5; --accent: #8bd3c7; --line: #2a3a50; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.7 system-ui, sans-serif; }
+    header, main, footer { width: min(900px, calc(100% - 36px)); margin: 0 auto; }
+    header { padding: 28px 0; border-bottom: 1px solid var(--line); }
+    header a, footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    main { padding: 54px 0 72px; }
+    h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.12; letter-spacing: -.04em; margin: 0 0 12px; }
+    .intro { color: var(--muted); margin: 0 0 38px; }
+    .article-list { display: grid; gap: 18px; }
+    .article-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+    time { color: var(--muted); font-size: .88rem; }
+    h2 { margin: 8px 0; font-size: clamp(1.25rem, 4vw, 1.7rem); line-height: 1.3; }
+    h2 a { color: var(--text); text-decoration: none; }
+    .article-card p { color: var(--muted); margin: 8px 0 14px; }
+    .read-more { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .empty-state { color: var(--muted); }
+    footer { padding: 24px 0 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header><a href="/">Pipheroes</a></header>
+  <main>
+    <h1>${escapeHtml(labels.title)}</h1>
+    <p class="intro">${escapeHtml(labels.description)}</p>
+    <section class="article-list" aria-label="${escapeHtml(labels.title)}">${articleList}</section>
+  </main>
+  <footer>Pipheroes</footer>
+</body>
+</html>
+`;
+}
+
 async function buildLanguage(language) {
   const sourceDirectory = path.join(CONTENT_ROOT, language, "articles");
   const files = (await findMarkdownFiles(sourceDirectory)).sort();
@@ -156,6 +219,12 @@ async function buildLanguage(language) {
   await fs.writeFile(
     path.join(dataDirectory, "latest-articles.json"),
     JSON.stringify({ language, articles }, null, 2) + "\n",
+    "utf8"
+  );
+
+  await fs.writeFile(
+    path.join(outputDirectory, "index.html"),
+    renderHomepage(language, articles),
     "utf8"
   );
 
