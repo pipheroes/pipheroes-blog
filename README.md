@@ -17,7 +17,8 @@ These are temporary testing domains. The existing Blogger domains (`id.pipheroes
 - `config/site-config.json`: single source of truth for site and language settings.
 - `shared/`: shared presentation assets.
 - `scripts/build.js`: static site generator.
-- `previews/sites/{id,en,my}/`: review-only localized site previews.
+- `previews/{id,en,my}/`: article preview pages linked from the root landing page.
+- `previews/sites/{id,en,my}/`: generated review-only localized site previews, including drafts and `noindex,nofollow` metadata.
 - `dist/{id,en,my}/`: production build output (generated and git-ignored).
 - `index.html`: root language selector for `pipheroes.com`.
 
