@@ -2,6 +2,7 @@
 |-- .github/
 |   `-- workflows/
 |       |-- update-file-tree.yml
+|       |-- update-home-feed.yml
 |       `-- validate-sites.yml
 |-- config/
 |   `-- site-config.json
@@ -26,6 +27,8 @@
 |   |   `-- pages/
 |   |       `-- mula-di-sini.md
 |   `-- README.md
+|-- data/
+|   `-- latest-articles.json
 |-- docs/
 |   |-- architecture.md
 |   |-- content-model.md
@@ -57,8 +60,10 @@
 |           |   `-- site.css
 |           `-- index.html
 |-- scripts/
+|   |-- build-home-feed.js
 |   |-- build.js
-|   `-- test-build.js
+|   |-- test-build.js
+|   `-- test-home-feed.js
 |-- shared/
 |   |-- css/
 |   |   `-- site.css
