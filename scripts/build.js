@@ -39,8 +39,9 @@ function readFrontMatter(source, filePath) {
   return { meta, body: match[2].trim() };
 }
 
-function markdownToHtml(markdown) {
-  return markdown.split(/\n\s*\n/).map((block) => {
+function markdownToHtml(markdown, title) {
+  const blocks = markdown.split(/\n\s*\n/).filter((block, index) => !(index === 0 && block.trim() === "# " + title));
+  return blocks.map((block) => {
     const heading = block.match(/^(#{1,3})\s+(.+)$/);
     if (heading) {
       const level = heading[1].length;
@@ -76,8 +77,10 @@ function switcher(currentLanguage, article) {
     let href;
     if (preview) {
       href = code === currentLanguage
-        ? (article ? article.url : "index.html")
-        : (translatedSlug ? "../../" + code + "/articles/" + encodeURIComponent(translatedSlug) + ".html" : "../../" + code + "/index.html");
+        ? (article ? encodeURIComponent(article.slug) + ".html" : "index.html")
+        : (translatedSlug
+          ? (article ? "../../" : "../") + code + "/articles/" + encodeURIComponent(translatedSlug) + ".html"
+          : (article ? "../../" : "../") + code + "/index.html");
     } else {
       href = language.host + (article && translatedSlug ? "/articles/" + encodeURIComponent(translatedSlug) + ".html" : "/");
     }
@@ -98,7 +101,7 @@ function pageShell(languageCode, title, description, content, article) {
     if (!slug) return "";
     return '<link rel="alternate" hreflang="' + config.languages[code].locale + '" href="' + config.languages[code].host + "/articles/" + encodeURIComponent(slug) + '.html">';
   }).join("");
-  return '<!doctype html>\n<html lang="' + language.locale + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHtml(title) + ' | Pipheroes</title><meta name="description" content="' + escapeHtml(description) + '">' + robots + canonical + alternates + '<link rel="stylesheet" href="' + css + '"></head><body><div class="site-shell"><header class="site-header"><a class="brand" href="' + (preview ? "../" : base + "/") + '">Pipheroes</a><nav class="language-switcher" data-language-switcher aria-label="Language">' + switcher(languageCode, article) + '</nav></header>' + content + '<footer class="site-footer">© ' + new Date().getFullYear() + ' Pipheroes</footer></div><script src="' + js + '" defer></script></body></html>';
+  return '<!doctype html>\n<html lang="' + language.locale + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHtml(title) + ' | Pipheroes</title><meta name="description" content="' + escapeHtml(description) + '">' + robots + canonical + alternates + '<link rel="stylesheet" href="' + css + '"></head><body><div class="site-shell"><header class="site-header"><a class="brand" href="' + (preview ? (article ? "../index.html" : "index.html") : base + "/") + '">Pipheroes</a><nav class="language-switcher" data-language-switcher aria-label="Language">' + switcher(languageCode, article) + '</nav></header>' + content + '<footer class="site-footer">© ' + new Date().getFullYear() + ' Pipheroes</footer></div><script src="' + js + '" defer></script></body></html>';
 }
 
 function writeFile(filePath, content) {
@@ -124,7 +127,7 @@ function build() {
     writeFile(path.join(siteDir, "index.html"), pageShell(code, language.homeTitle, language.name + " articles from Pipheroes.", homeContent, null));
 
     for (const article of localArticles) {
-      const body = '<main class="article"><a class="back-link" href="../index.html">← ' + escapeHtml(language.homeTitle) + '</a><span class="eyebrow">' + escapeHtml(language.name) + '</span><h1>' + escapeHtml(article.title) + '</h1><div class="article-body">' + markdownToHtml(article.body) + '</div></main>';
+      const body = '<main class="article"><a class="back-link" href="../index.html">← ' + escapeHtml(language.homeTitle) + '</a><span class="eyebrow">' + escapeHtml(language.name) + '</span><h1>' + escapeHtml(article.title) + '</h1><div class="article-body">' + markdownToHtml(article.body, article.title) + '</div></main>';
       writeFile(path.join(siteDir, "articles", article.slug + ".html"), pageShell(code, article.title, article.title + " — Pipheroes", body, article));
     }
   }
