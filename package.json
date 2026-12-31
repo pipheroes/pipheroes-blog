@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/build.js",
     "build:preview": "node scripts/build.js --include-drafts --preview --output=previews/sites",
-    "test": "node scripts/test-build.js && node scripts/test-home-feed.js",
+    "test": "node scripts/test-build.js && node scripts/test-home-feed.js && node scripts/test-language-switcher.js",
     "build:home-feed": "node scripts/build-home-feed.js"
   }
 }
