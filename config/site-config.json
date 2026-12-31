@@ -1,6 +1,7 @@
 {
   "brand": "Pipheroes",
   "rootUrl": "https://pipheroes.com/",
+  "defaultLanguage": "id",
   "languages": {
     "id": {
       "name": "Bahasa Indonesia",
