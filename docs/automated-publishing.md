@@ -18,7 +18,7 @@ The language repositories retain their existing root files, including `CNAME`, h
 
 Before publishing can work, add this Actions secret in the `pipheroes-blog` repository:
 
-- Name: `PIPHER0ES_DEPLOY_TOKEN`
+- Name: `PIPHEROES_DEPLOY_TOKEN`
 - Value: a fine-grained personal access token owned by an account with write access to all three language repositories.
 - Repository access: `pipheroes-id`, `pipheroes-en`, and `pipheroes-my`.
 - Repository permissions: `Contents: Read and write`.
