@@ -1,7 +1,6 @@
 .
 |-- .github/
 |   `-- workflows/
-|       |-- deploy-language-sites.yml
 |       |-- update-file-tree.yml
 |       `-- validate-sites.yml
 |-- config/
