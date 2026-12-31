@@ -1,8 +1,11 @@
 # Content model
 
-Each article is stored as a Markdown file under `content/{language}/articles/`. Its front matter must use the field names consumed by the site generator.
+Pipheroes supports two content types: **articles** and **pages**.
 
-Example:
+- Articles are stored under `content/{language}/articles/`.
+- Static pages are stored under `content/{language}/pages/` and generated at `/p/{slug}.html`.
+
+Each Markdown file uses front matter:
 
 ```yaml
 ---
@@ -16,26 +19,26 @@ translations:
   my: "mula-di-sini"
 ---
 
-Article body in Markdown.
+Page or article body in Markdown.
 ```
 
 ## Fields
 
-- `title`: article title shown on the page.
+- `title`: title shown on the page.
 - `slug`: language-specific URL slug; it may differ between translations.
 - `language`: must match a language key in `config/site-config.json` and the containing directory.
-- `status`: use `draft` or `published`. Only published articles enter a normal production build.
-- `translation_group`: shared identifier connecting equivalent articles across languages.
-- `translations`: optional map of target language codes to the exact target article slugs.
+- `status`: use `draft` or `published`. Only published content enters a normal production build.
+- `translation_group`: shared identifier connecting equivalent content across languages.
+- `translations`: optional map of target language codes to the exact target slugs.
 
 ## Translation rules
 
-- Every translation target must exist.
-- A target article must use the same `translation_group`.
+- Every translation target must exist within the same content type.
+- A target must use the same `translation_group`.
 - Translation links must be reciprocal.
-- An article cannot point to itself as a translation.
-- Do not add a translation entry until its corresponding article exists.
+- Content cannot point to itself as a translation.
+- Do not add a translation entry until its corresponding translation exists.
 
 ## Publishing
 
-Keep new articles as `draft` while they are being reviewed. Change the status to `published` only when the content is ready for production.
+Keep new content as `draft` while it is being reviewed. Change the status to `published` only when it is ready for production.
