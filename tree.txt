@@ -1,6 +1,7 @@
 .
 |-- .github/
 |   `-- workflows/
+|       |-- deploy-language-sites.yml
 |       |-- update-file-tree.yml
 |       `-- validate-sites.yml
 |-- config/
@@ -28,7 +29,8 @@
 |   `-- README.md
 |-- docs/
 |   |-- architecture.md
-|   `-- content-model.md
+|   |-- content-model.md
+|   `-- deployment.md
 |-- previews/
 |   |-- en/
 |   |   `-- hello-world.html
