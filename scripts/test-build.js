@@ -60,6 +60,51 @@ try {
   assert.notEqual(invalidBuild.status, 0, "build must reject missing translation targets");
   assert.match(invalidBuild.stderr, /Missing translation target/, "missing translation error should be clear");
 
+  const markdownRoot = path.join(tempRoot, "markdown-fixture");
+  fs.mkdirSync(markdownRoot, { recursive: true });
+  copyFixture(markdownRoot);
+  const markdownArticle = path.join(markdownRoot, "content/id/articles/halo-dunia.md");
+  const originalArticle = fs.readFileSync(markdownArticle, "utf8");
+  const frontMatterEnd = originalArticle.indexOf("\n---\n", 4) + 5;
+  const richBody = [
+    "# Halo Dunia",
+    "",
+    "A **bold** and *italic* sentence with `inline code` and ~~deleted~~ text.",
+    "",
+    "[Official site](https://example.com) and [unsafe](javascript:alert(1)).",
+    "",
+    "![Pipheroes logo](../images/logo.png \"Logo\")",
+    "",
+    "- First item",
+    "- Second item",
+    "",
+    "1. First ordered item",
+    "2. Second ordered item",
+    "",
+    "> A quoted sentence.",
+    "",
+    "```js",
+    "const safe = \"<script>alert(1)</script>\";",
+    "```",
+    "",
+    "---"
+  ].join("\n");
+  fs.writeFileSync(markdownArticle, originalArticle.slice(0, frontMatterEnd) + "\n" + richBody + "\n");
+  build(markdownRoot, path.join(tempRoot, "markdown-output"), true);
+  const rendered = fs.readFileSync(path.join(tempRoot, "markdown-output/id/articles/halo-dunia.html"), "utf8");
+  for (const fragment of [
+    "<strong>bold</strong>", "<em>italic</em>", "<code>inline code</code>", "<del>deleted</del>",
+    '<a href="https://example.com" rel="noopener noreferrer">Official site</a>',
+    'alt="Pipheroes logo" title="Logo" loading="lazy"',
+    "<ul><li>First item</li><li>Second item</li></ul>",
+    "<ol><li>First ordered item</li><li>Second ordered item</li></ol>",
+    "<blockquote><p>A quoted sentence.</p></blockquote>",
+    '<code class="language-js">', "&lt;script&gt;alert(1)&lt;/script&gt;", "<hr>"
+  ]) assert.ok(rendered.includes(fragment), "Markdown output missing: " + fragment);
+  assert.ok(!rendered.includes('href="javascript:'), "unsafe javascript link must not be rendered");
+  assert.ok(!rendered.includes("<script>alert(1)</script>"), "fenced code must be HTML-escaped");
+  assert.equal((rendered.match(/<h1>/g) || []).length, 1, "article title must not be duplicated");
+  
   console.log("PASS: preview sites are language-isolated, noindex, and link to matching translations.");
   console.log("PASS: draft articles are excluded from production builds.");
   console.log("PASS: builds reject missing translation targets.");
